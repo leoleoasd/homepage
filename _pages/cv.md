@@ -55,8 +55,10 @@ Publications
 
 Work experience
 ======
-* Sep. 2024 -- Jul. 2026: Applied Scientist Intern @ Amazon
-  * Search team
+* Jan. 2026 -- Jul. 2026: Applied Scientist Intern @ Amazon
+  * Training tool-calling agents
+* Sep. 2024 -- Dec. 2025: Applied Scientist Intern @ Amazon
+  * LLM web agents for Amazon customer simulation
 * Jul. 2022 -- May 2023: Machine Learning Researcher @ LinkedIn & Microsoft Research Asia
   * Contextual Summary for User Profile Regarding Job Description
     * Contextual summarization research on LinkedIn data. Generate a summary for each candidate profile regarding each job description to help HR to know the candidates faster.
