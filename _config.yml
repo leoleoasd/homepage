@@ -62,7 +62,7 @@ facebook:
   username:
   app_id:
   publisher:
-og_image: # Open Graph/Twitter default site image
+og_image: profile.jpg # Open Graph/Twitter default site image, relative to /images/
 # For specifying social profiles
 # - https://developers.google.com/structured-data/customize/social-profiles
 social:
@@ -115,7 +115,7 @@ author:
   youtube:
   wikipedia:
   gpg:
-    url: http://keyserver.ubuntu.com/pks/lookup?op=vindex&search=0x69f7c86a3d673aea
+    url: https://keyserver.ubuntu.com/pks/lookup?op=vindex&search=0x69f7c86a3d673aea
     hash: 5FC2 69F7 C86A 3D67 3AEA
 
 # Reading Files
@@ -148,6 +148,14 @@ exclude:
   - package.json
   - tmp
   - vendor
+  - AGENTS.md
+  - CLAUDE.md
+  - CONTRIBUTING.md
+  - yarn.lock
+  - scripts
+  - markdown_generator
+  - talkmap.py
+  - talkmap.ipynb
 keep_files:
   - .git
   - .svn
@@ -177,7 +185,7 @@ collections:
   news:
     output: false
   daily_log:
-    output: true
+    output: false
     permalink: /:collection/:path/
   # teaching:
   #   output: true

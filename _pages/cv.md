@@ -16,7 +16,7 @@ Education
 * Ph.D. in Computer Science, Northeastern University, 2023 -- Present
   * Advised by [Prof. Dakuo Wang](https://dakuowang.com)
 * B.S. in Computer Science, Beijing University of Technology, 2019 -- 2023
-  * Principle of Compiling 96, Formal Language 96,  Principle of Operating System 95,  Operations Research 97,  Probability Theory 97, Design and Analysis of Algorithms 99
+  * Principles of Compiling 96, Formal Language 96,  Principles of Operating Systems 95,  Operations Research 97,  Probability Theory 97, Design and Analysis of Algorithms 99
   * GPA 3.84, Major GPA 3.96
   * **Graduated with Honor**
 * High School, Beijing National Day School
@@ -25,15 +25,15 @@ Education
 Awards
 =====
 * *Bronze Medal*, 2021 ICPC Asia Regional Contest Shenyang Site
-* *Bronze Medal*, 2020 ICPC Asia Regional Contest Yichuan Site
-* *Bronze Medal*, 2019 ICPC Asia Regional Contest Yichuan Site
+* *Bronze Medal*, 2020 ICPC Asia Regional Contest Yinchuan Site
+* *Bronze Medal*, 2019 ICPC Asia Regional Contest Yinchuan Site
 * *Global Rank 42 (top 2%)*, IEEE Xtreme 14.0 (2020)
-* *Global Rank 85 (top 3.5%)*, IEEE Xtreme 14.0 (2021)
+* *Global Rank 85 (top 3.5%)*, IEEE Xtreme 15.0 (2021)
 
 Preprints
 ======
-{% if author.googlescholar %}
-  You can also find my articles on <u><a href="{{author.googlescholar}}">my Google Scholar profile</a>.</u>
+{% if site.author.googlescholar %}
+  You can also find my articles on <u><a href="{{site.author.googlescholar}}">my Google Scholar profile</a>.</u>
 {% endif %}
 
 {% include base_path %}
@@ -57,7 +57,7 @@ Work experience
 ======
 * Sep. 2024 -- Present: Applied Scientist Intern @ Amazon
   * Search team
-* Jul. 2022 -- May 2023: Machine Learning Researcher @ LinkedIN & Microsoft Research Asia
+* Jul. 2022 -- May 2023: Machine Learning Researcher @ LinkedIn & Microsoft Research Asia
   * Contextual Summary for User Profile Regarding Job Description
     * Contextual summarization research on LinkedIn data. Generate a summary for each candidate profile regarding each job description to help HR to know the candidates faster.
     * As the main contributor to this project, I'm responsible for collecting data, designing and evaluating the method, and designing experiments.
@@ -76,7 +76,7 @@ Work experience
 * Dec. 2020 -- Jun. 2021: Research Assistant @ Beijing University of Technology
   * Machine Reading Comprehension research in Biomedical Domain.
   * Supported by a **National-level undergraduate research program**.
-  * Designed a **contextual embedding** and **model weighting** strategy to **learn domain knowledge ** in Biomedical Question Answering task. **Outforms SOTA models by a large margin**
+  * Designed a **contextual embedding** and **model weighting** strategy to **learn domain knowledge ** in Biomedical Question Answering task. **Outperforms SOTA models by a large margin**
   * Published in ACM BCB 2022. I'm the leader of this project, and I'm responsible for designing the model, conducting experiments and writing the paper.
 
 Teaching Assistant Experiences
@@ -86,7 +86,7 @@ Teaching Assistant Experiences
 * Data Structure & Algorithm -- 2021
 * Operating System Course Design -- 2021
 
-Projext Experiences
+Project Experiences
 =====
 * Apr. 2020 -- Jun. 2022 Course Grading and Feedback System based on Fault-Cause analysis
   * An **autograding system** that can help daily teaching and **give accurate scores and feedback** based our **automatic fault-cause clustering method**. 
@@ -94,7 +94,7 @@ Projext Experiences
   * Capable of handling **500+ QPS** while other similar systems can only do 20+.
   * 72% of the 60k+ line is covered by unit tests.
   * **Found a bug in the go compiler** (see [golang/go\#44614](https://github.com/golang/go/issues/44614)).
-  * Check [project introduction](/opensource#eduoj) to learn more.
+  * Check [project introduction](/open_source/#eduoj) to learn more.
   * I'm the leader of this project, and I'm responsible for designing the system architecture, code reviewing, and full stack developing. 
 
 Skills

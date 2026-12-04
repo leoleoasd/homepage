@@ -11,7 +11,7 @@ I've participated in many open-source communities. I'm the maintainer of the VSC
 
 I've participated as mentor and community leader in the Open Source Promotion Plan 2021. All my 3 students successfully finished their projects. I've participated as a student in the OSPP 2020 in the UniversalOJ community, and successfully finished my project.
 
-## Open source projects lead by me
+## Open source projects led by me
 
 ### EduOJ
 
@@ -34,7 +34,7 @@ This project originally started by [@tecosaur](https://github.com/tecosaur), the
 ### Compiler-Exp
 The Cb compiler is a compiler that compiles a C-like language (Cb, pronounced as C-flat) to LLVM IR. This is the course experiment of my Compiler course.
 
-The Cb compiler itself is written in Rust. It uses ANTLR4 and Inkwell (rust binding of LLVM builder library). Thanks to LLVM, the Cb compiler produces industurial level assembly and binary.
+The Cb compiler itself is written in Rust. It uses ANTLR4 and Inkwell (rust binding of LLVM builder library). Thanks to LLVM, the Cb compiler produces industrial level assembly and binary.
 
 The Cb language implements a sub-set of C's features. Just like C# (C-sharp) which have more features than C, we have fewer features than C, hence the name C-flat.
 

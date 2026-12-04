@@ -16,7 +16,7 @@ images:
 <ul class="">
 {% for image in page.images %}
   <li class="">
-    <img src="/images/photos/{{ image }}" />
+    <a href="/images/photos/{{ image }}"><img src="/images/photos/web/{{ image }}" loading="lazy" /></a>
   </li>
 {% endfor %}
 </ul>

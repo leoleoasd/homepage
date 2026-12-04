@@ -10,13 +10,13 @@ redirect_from:
 
 Hi! 👋🏻 I'm Yuxuan (Leo) Lu, a Ph.D. student at Northeastern University, advised by [Prof. Dakuo Wang](https://www.dakuowang.com/). I'm currently working as an intern applied scientist at Amazon. 
 
-My current research focus is on <b> developing and leveraging Large Language Model Agents (LLM Agents) for simulating human behaviors </b>, including using LLM Agents in usability testing<a class="cite" href="#luUXAgentLLMAgentBased2025a"> [1] </a>, A/B testing<a class="cite" href="#wangAgentAAutomatedScalable2025"> [2] </a>, training LLM Agents towards accurate simulation of human behaviors<a class="cite" href="#luLLMAgentsThat2025"> [3] </a>, dataset for evaluating LLM Agents' ability to simulate human behaviors<a class="cite" href="#wang2025opera"> [4] </a>, and more.
+My current research focus is on <b> developing and leveraging Large Language Model Agents (LLM Agents) for simulating human behaviors </b>, including using LLM Agents in usability testing<a class="cite" href="#luUXAgentLLMAgentBased2025a"> [1] </a>, A/B testing<a class="cite" href="#wangAgentAAutomatedScalable2025"> [2] </a>, training LLM Agents towards accurate simulation of human behaviors<a class="cite" href="#lu2025llmagent"> [3] </a>, dataset for evaluating LLM Agents' ability to simulate human behaviors<a class="cite" href="#wang2025opera"> [4] </a>, and more.
 
 Before starting my Ph.D. program, I got my B.E. in Computer Science and Technology and <b> Graduated with honor </b> at Beijing University of Technology. In the past, I've worked as Machine Learning Researcher at a joint program between **LinkedIn** and **Microsoft Research Asia**.
 
 <div style="display: flex; justify-content: center; width: 100%; column-gap: 24px;">
-  <img src="/images/holding_shark.jpg" width="250px" />
-  <img src="/images/holding_camera.jpg" width="250px" />
+  <img src="/images/holding_shark_web.jpg" width="250px" />
+  <img src="/images/holding_camera_web.jpg" width="250px" />
 </div>
 <div style="display: flex; justify-content: center; width: 100%; column-gap: 24px; color: rgba(1,1,1,0.4)">
   Picture of me, taken in The Sayram Lake (赛里木湖)
@@ -34,14 +34,14 @@ News
 
 Education
 =====
-I'm currently persuing my Ph.D. in Computer Science at Khoury College of Computer Sciences, Northeastern University, advised by [Prof. Dakuo Wang](https://www.dakuowang.com/).
+I'm currently pursuing my Ph.D. in Computer Science at Khoury College of Computer Sciences, Northeastern University, advised by [Prof. Dakuo Wang](https://www.dakuowang.com/).
 
 I got my B.E. in Computer Science and Technology and <b> Graduated with honor </b> at Beijing University of Technology. Before that, I've finished my junior and senior high at Beijing National Day School （北京市十一学校）.
 
 Preprints
 ======
-{% if author.googlescholar %}
-  You can also find my articles on <u><a href="{{author.googlescholar}}">my Google Scholar profile</a>.</u>
+{% if site.author.googlescholar %}
+  You can also find my articles on <u><a href="{{site.author.googlescholar}}">my Google Scholar profile</a>.</u>
 {% endif %}
 
 {% include base_path %}
