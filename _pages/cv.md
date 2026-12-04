@@ -33,7 +33,7 @@ Awards
 Preprints
 ======
 {% if site.author.googlescholar %}
-  You can also find my articles on <u><a href="{{site.author.googlescholar}}">my Google Scholar profile</a>.</u>
+  You can also find my articles on <a href="{{site.author.googlescholar}}">my Google Scholar profile</a>.
 {% endif %}
 
 {% include base_path %}

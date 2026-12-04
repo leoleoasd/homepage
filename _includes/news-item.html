@@ -1,7 +1,7 @@
 <div class="news__item">
   <span class="news__date">{{ item.date | date: "%b %Y" }}</span>
   {%- assign news_html = item.content | markdownify | remove: '<p>' | remove: '</p>' -%}
-  {%- comment -%} Paper anchors (#citekey) only resolve where the bibliography is rendered: the homepage itself, else /publications/. {%- endcomment -%}
-  {%- if page.url != '/' -%}{%- assign news_html = news_html | replace: 'href="#', 'href="/publications/#' -%}{%- endif %}
+  {%- comment -%} Paper anchors (#citekey) resolve on /publications/, which renders the full bibliography. {%- endcomment -%}
+  {%- assign news_html = news_html | replace: 'href="#', 'href="/publications/#' %}
   <span class="news__content">{{ news_html }}</span>
 </div>

@@ -25,7 +25,11 @@
         <abbr class="badge" {% if venue_style %}{{venue_style}}{% endif %}><a
                 href="{{site.data.venues[entry.abbr].url}}">{{entry.abbr}}</a></abbr>
         {%- else -%}
+        {%- if entry.abbr contains 'arXiv' or entry.abbr contains 'Submission' -%}
+        <abbr class="badge badge--preprint">{{entry.abbr}}</abbr>
+        {%- else -%}
         <abbr class="badge">{{entry.abbr}}</abbr>
+        {%- endif -%}
         {%- endif -%}
         {%- endif -%}
     </div>

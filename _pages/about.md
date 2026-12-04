@@ -14,22 +14,21 @@ My current research focus is on <b> developing and leveraging Large Language Mod
 
 Before starting my Ph.D. program, I got my B.E. in Computer Science and Technology and <b> Graduated with honor </b> at Beijing University of Technology. In the past, I've worked as Machine Learning Researcher at a joint program between **LinkedIn** and **Microsoft Research Asia**.
 
-<div style="display: flex; justify-content: center; width: 100%; column-gap: 24px;">
-  <img src="/images/holding_shark_web.jpg" width="250px" />
-  <img src="/images/holding_camera_web.jpg" width="250px" />
-</div>
-<div style="display: flex; justify-content: center; width: 100%; column-gap: 24px; color: rgba(1,1,1,0.4)">
-  Picture of me, taken in The Sayram Lake (赛里木湖)
-</div>
+<figure class="about-photos">
+  <img src="/images/holding_shark_web.jpg" alt="Yuxuan holding a plush shark at Sayram Lake" />
+  <img src="/images/holding_camera_web.jpg" alt="Yuxuan holding a camera at Sayram Lake" />
+  <figcaption>Picture of me, taken in The Sayram Lake (赛里木湖)</figcaption>
+</figure>
 
 News
 =====
 
-<div class="publications" style="max-height: 200px; overflow-y: auto; margin-bottom: 1.5em;">
+<div class="news">
 {% assign sorted_news = site.news | sort: 'date' | reverse %}
-{% for item in sorted_news %}
+{% for item in sorted_news limit: 6 %}
   {% include news-item.html %}
 {% endfor %}
+<a class="news__more" href="/news/">All news →</a>
 </div>
 
 Education
@@ -38,26 +37,13 @@ I'm currently pursuing my Ph.D. in Computer Science at Khoury College of Compute
 
 I got my B.E. in Computer Science and Technology and <b> Graduated with honor </b> at Beijing University of Technology. Before that, I've finished my junior and senior high at Beijing National Day School （北京市十一学校）.
 
-Preprints
+Selected Publications
 ======
-{% if site.author.googlescholar %}
-  You can also find my articles on <u><a href="{{site.author.googlescholar}}">my Google Scholar profile</a>.</u>
-{% endif %}
+See [all publications and preprints](/publications/){% if site.author.googlescholar %}, or my [Google Scholar profile]({{site.author.googlescholar}}){% endif %}.
 
-{% include base_path %}
+<div class="publications publications--selected">
 
-<div class="publications" style="max-height: 80vh; overflow-y: auto">
-
-{% bibliography --file preprint %}
-
-</div>
-
-Publications
-======
-
-<div class="publications" style="max-height: 80vh; overflow-y: auto">
-
-{% bibliography %}
+{% bibliography --query @*[key=lu2026firefly||key=lu2025llmagent||key=wang2025opera||key=zhang2026shopr||key=lu2026agentab||key=luUXAgentLLMAgentBased2025a] %}
 
 </div>
 
