@@ -156,7 +156,7 @@
     \frametitlestrut@end%
     \end{beamercolorbox}%
     \begin{tikzpicture}[remember picture,overlay]
-        \coordinate (logo) at ([xshift=-1.8cm,yshift=-0.5cm]current page.north east);
+        \coordinate (logo) at ([xshift={\paperwidth-1.8cm},yshift=-0.5cm]current page.north west);
         \node at (logo) {\includegraphics[height=.1\textheight]{figures/webserv/northeastern.eps}};
     \end{tikzpicture}
 }
@@ -205,10 +205,72 @@
 }
 \setbeamertemplate{section page}[my progressbar]
 
+% Paper credit at the bottom of a paper's opening (sub)section page.
+% \paperfoot{title}{venue}{authors} before the \section or \subsection; \nopaperfoot clears it.
+\newcommand{\paperfootcontent}{}
+\newcommand{\paperfoot}[3]{\gdef\paperfootcontent{\hyphenpenalty=10000 \textbf{#1}\quad \mbox{#2}\\[2pt] {\scriptsize #3}}}
+\newcommand{\nopaperfoot}{\gdef\paperfootcontent{}}
+\newcommand{\paperfootrender}{%
+  \ifx\paperfootcontent\empty\else
+    \begin{tikzpicture}[remember picture,overlay]
+      \node[anchor=south west, inner sep=0pt, text width=.94\paperwidth, align=left, font=\footnotesize]
+        at ([xshift=.03\paperwidth,yshift=5mm]current page.south west) {\paperfootcontent};
+    \end{tikzpicture}%
+    \nopaperfoot
+  \fi}
+\addtobeamertemplate{section page}{}{\paperfootrender}
+\addtobeamertemplate{subsection page}{}{\paperfootrender}
+
+% Speaker script for a (sub)section title page: \secnote{...} before the \section or \subsection.
+\newcommand{\secnotecontent}{}
+\newcommand{\secnote}[1]{\gdef\secnotecontent{#1}}
+\newcommand{\secnoterender}{%
+  \ifx\secnotecontent\empty\else
+    \expandafter\note\expandafter{\secnotecontent}%
+    \gdef\secnotecontent{}%
+  \fi}
+\addtobeamertemplate{section page}{}{\secnoterender}
+\addtobeamertemplate{subsection page}{}{\secnoterender}
+
 \UseTblrLibrary{booktabs}
 \graphicspath{ {./figures/} {./figures/uxagent/} {./figures/finetuned_web_agent/} {./figures/webserv/} {./figures/firefly/} }
 
 \DeclareRobustCommand{\projectname}{\textsc{WebServ}\xspace}
+% Two versions from one source. Default: the 45-minute talk.
+% 30-minute talk: latexmk -pdf -shell-escape -jobname=talk-30min -usepretex='\def\shortversion{1}' talk.tex
+% Frames wrapped in \iflong ... \fi appear only in the 45-minute version.
+\newif\iflong \longtrue
+\ifdefined\shortversion \longfalse \fi
+% Speaker script: every frame carries a \note with what to say. Notes are hidden by default.
+% Presenter PDF (slide on the left half, script on the right half):
+%   latexmk -pdf -shell-escape -jobname=talk-notes -usepretex='\def\withnotes{1}' talk.tex
+%   pdfpc --notes=right talk-notes.pdf
+% The presenter PDF has a double-width physical page, so page overlays are anchored to the
+% west edge of "current page" plus \paperwidth, never to its east edge.
+\ifdefined\withnotes
+  \usepackage{pgfpages}
+  \setbeameroption{show notes on second screen=right}
+  \setbeamertemplate{note page}[plain]
+  \setbeamerfont{note page}{size=\normalsize}
+\fi
+\DeclareRobustCommand{\firefly}{\textsc{Firefly}\xspace}
+% image-only transition slide: #1 = image file, #2 = the sentence spoken over it
+% optional first argument: the full speaker script for the note (defaults to the caption)
+\newcommand{\sayframe}[3][]{%
+  \begin{frame}
+    \centering
+    \includegraphics[width=\linewidth,height=.80\textheight,keepaspectratio]{#2}\\[6pt]
+    {\small #3}
+    \note{\if\relax\detokenize{#1}\relax #3\else #1\fi}
+  \end{frame}}
+
+% nested-scope diagram: #1 = the narrow scope we started from, #2 = the wider scope the work also covers
+\newcommand{\scopediagram}[2]{%
+  \begin{tikzpicture}
+    \node[rounded corners=14pt, fill=barpos!15, minimum width=8.4cm, minimum height=4.4cm] (outer) at (0,0) {};
+    \node[font=\bfseries, text=barpos, anchor=north] at ([yshift=-10pt]outer.north) {#2};
+    \node[rounded corners=10pt, fill=barpos, text=white, font=\bfseries, minimum width=4.4cm, minimum height=1.6cm] at (0,-0.55) {#1};
+  \end{tikzpicture}}
 
 % \figorplaceholder[height]{path}{planned figure}: image if the file exists, else a dashed placeholder box
 \newcommand{\figorplaceholder}[3][.78\textheight]{%
@@ -224,18 +286,20 @@
 
 \author{\textbf{Yuxuan Lu}}
 \institute{Northeastern University \quad | \quad \url{https://yuxuan.lu} \quad | \quad lu.yuxuan@northeastern.edu}
-\date{Oct 2026}
+\date{Nov 2026}
 \begin{document}
 
 
 \maketitle
+\note{All right, so let's get started. Hello everyone. Today let me introduce my research: Human-AI Collaboration for UX Research: Designing, Evaluating, and Improving Agents as Simulated Users.}
 
 \section*{Introduction}
 
 
 \begin{frame}{About Me}
+  \note{Firstly, let me tell a bit about myself. My name is Yuxuan Lu. I'm a fourth-year PhD candidate at Northeastern University, working with Professor Dakuo Wang. On the industry side, I was an applied scientist intern at Amazon for two years, and prior to that, I worked as an ML research intern at LinkedIn China for one year during my undergrad. My research sits at the intersection between HCI and NLP. Basically, I build language model systems and study how people use them.}
   \textbf{Yuxuan (Leo) Lu} \hfill \url{https://yuxuan.lu} \\
-  Ph.D. student, Northeastern University (Khoury) --- advised by Prof. Dakuo Wang \\
+  Ph.D. candidate, Northeastern University--- advised by Prof. Dakuo Wang \\
 
   \textbf{Industry Experience:} Applied Scientist Intern at Amazon (Sep 2024--Jul 2026); ML Research Intern at LinkedIn China (Jul 2022--May 2023).
 
@@ -246,6 +310,7 @@
 \end{frame}
 
 \begin{frame}{Selected Works}
+  \note{A bit about my research: I publish across both sides. On the NLP side, I work on venues like ACL, EMNLP, NAACL, NeurIPS, and ICLR. On the HCI side, I submit to conferences like CHI, CSCW, and UbiComp.}
 
   \begin{columns}[t]
     \begin{column}{0.48\linewidth}
@@ -277,11 +342,10 @@
 
 {
 \setbeamercolor{background canvas}{bg=white}
-\begin{frame}[plain]
-  \begin{figure}[htp]
-    \centering
-    \includegraphics[width=.8\linewidth]{agents.png}
-  \end{figure}
+\begin{frame}{LLM Agents Now Work on Our Behalf}
+  \note{Now let me start with the big picture. AI agents are dramatically changing our society, and now they are able to work on our behalf and take action for us. For example, personal agents like OpenClaw or OpenAI Operator can help you with your daily errands. Coding agents such as OpenCode and Claude Code can help you with your code writing and even research. Even the slides you are seeing here were prepared with the help of Claude.}
+  \centering
+  \includegraphics[width=.8\linewidth,height=.74\textheight,keepaspectratio]{agents.png}
 \end{frame}
 
 % \begin{frame}[plain]
@@ -290,23 +354,6 @@
 %   \includegraphics[width=.8\linewidth]{openclaw.png}
 % \end{figure}
 % \end{frame}
-
-{
-\definecolor{bgdark}{HTML}{121212}
-\setbeamercolor{background canvas}{bg=bgdark}
-\begin{frame}[plain]
-  \begin{tikzpicture}[remember picture,overlay]
-    \node[anchor=center, inner sep=0] at (current page.center) {
-      \includegraphics[
-        width=\paperwidth,
-        height=\paperheight,
-        keepaspectratio
-      ]{opencode-screenshot.png}
-    };
-  \end{tikzpicture}
-\end{frame}
-}
-
 % \begin{frame}[plain]
 % \begin{figure}[htp]
 %   \centering
@@ -316,49 +363,37 @@
 
 {%
 
-
-\begin{frame}[plain]
-  \begin{figure}[htp]
-    \centering
-    \includegraphics[width=.8\linewidth]{webgpt.png}
-  \end{figure}
-  \silentfootcite{nakanoWebGPTBrowserassistedQuestionanswering2022}
-\end{frame}
-
-\begin{frame}[plain,c]
-  \begin{figure}[htp]
-    \centering
-    \includegraphics[width=.8\linewidth]{webagent.png}
-    \caption{WebAgent, ICLR 2024}
-  \end{figure}
+\iflong
+\begin{frame}{Agents Act on Real Websites: WebAgent}
+  \note{People have also tried putting these agents into real life. For example, since 2023, people have proved that these agents can interact with real web browsers on real web pages.}
+  \centering
+  \includegraphics[width=.8\linewidth,height=.68\textheight,keepaspectratio]{webagent.png}
   \silentfootcite{gurRealWorldWebAgentPlanning2023}
 \end{frame}
 
-
-\setbeamercolor{background canvas}{bg=white}
-\begin{frame}[plain]
-  \begin{figure}[htp]
-    \centering
-    \includegraphics[width=\linewidth]{figures/uxagent/stanford.png}
-  \end{figure}
+\fi
+\begin{frame}{Agents Can Act Like People: Generative Agents}
+  \note{Researchers from Stanford also demonstrated that these agents can act like people: in the Generative Agents paper, each agent has a persona and a memory, simulating 25 villagers in a small town to inspect how they communicate and interact with each other and with the outside environment. This paper proves that our agents can perform similar to a human being and can have believable human behavior (remember "believable", I will come back to this word).}
+  \centering
+  \includegraphics[width=\linewidth,height=.68\textheight,keepaspectratio]{figures/uxagent/stanford.png}
   \silentfootcite{parkGenerativeAgentsInteractive2023}
 \end{frame}
 
-\begin{frame}[plain]
-  \begin{figure}[htp]
-    \centering
-    \includegraphics[width=\linewidth]{simuser.png}
-  \end{figure}
+\begin{frame}{Simulated Users Give Usability Feedback: SimUser}
+  \note{Following that, researchers have further proven that these agents, when simulating users, can evaluate UX design and provide both usability and accessibility feedback.}
+  \centering
+  \includegraphics[width=\linewidth,height=.68\textheight,keepaspectratio]{simuser.png}
   \silentfootcite{xiangSimUserGeneratingUsability2024}
 \end{frame}
 
-\begin{frame}[plain]
-  \begin{figure}[htp]
-    \centering
-    \includegraphics[width=\linewidth]{axnav.png}
-  \end{figure}
+\iflong
+\begin{frame}{Agents Replay Accessibility Tests: AXNav}
+  \note{(Still the previous sentence: this page is the accessibility feedback example.)}
+  \centering
+  \includegraphics[width=\linewidth,height=.68\textheight,keepaspectratio]{axnav.png}
   \silentfootcite{taebAXNavReplayingAccessibility2024}
 \end{frame}
+\fi
 
 
 }
@@ -375,6 +410,7 @@
     \centering
     \includegraphics[width=.4\linewidth]{puzzled-agent.png}
   \end{figure}
+  \note{Agents can act for us, and they can act like us. So, can an agent be a simulated user that helps us run UX research? This raises three important questions I want to answer here. One: how can we design an agent system for UX research?}
 \end{frame}
 
 
@@ -386,6 +422,7 @@
   \includegraphics[width=.4\linewidth]{evaluate-agent.png}
   % \caption{}
 \end{figure}
+  \note{Two: once we have such a system, how can we evaluate it as a user simulator?}
 \end{frame}
 
 
@@ -397,6 +434,7 @@
   \includegraphics[width=.4\linewidth]{improve-agent.png}
   % \caption{}
 \end{figure}
+  \note{Three: how do we further improve system performance when simulating user behavior?}
 \end{frame}
 }
 
@@ -424,10 +462,13 @@
 %   \end{enumerate}
 % \end{frame}
 
+\paperfoot{UXAgent: A System for Simulating Usability Testing of Web Design with LLM Agents}{CHI 2025 Extended Abstracts}{\textbf{Yuxuan Lu}, Bingsheng Yao, Hansu Gu, Jing Huang, Jessie Wang,\\ Yang Li, Jiri Gesi, Qi He, Toby Jia-Jun Li, Dakuo Wang}
+\secnote{With those research questions in mind, let me introduce our Case Study 1: UXAgent, a system for simulating usability testing of web design with LLM agents.}
 \section[Case Study 1: UXAgent]{Case Study 1: UXAgent: A System for Simulating Usability Testing of Web Design with LLM Agents}
 
 \begin{frame}[standout]
   What’s the worst nightmare for a researcher?
+  \note{Firstly, let's start by asking: what is the worst nightmare for a researcher?}
 \end{frame}
 
 \begin{frame}{What’s the worst nightmare for a researcher?}
@@ -438,6 +479,7 @@
     \pause
     \1 Realizing that your experiment design is flawed one week before deadline
   \end{outline}
+  \note{Someone may say it is spending weeks on a study only to find out the results are not statistically significant. Some may say it is training a model for days only to find a bug in your data preprocessing pipeline. Some people may even say the famous myth of Reviewer 2, right? You may encounter a very harsh reviewer who doesn't know anything about your research. [next] Personally, I think the worst one is this: one week before the deadline, you realize that your study design is flawed.}
 \end{frame}
 
 \begin{frame}{As someone from both NLP and HCI, I think …}
@@ -463,32 +505,9 @@
   \Large
   \textbf{Human Participants' Time is Valuable and Limited}
 \end{center}
+  \note{I work in both natural language processing and human-computer interaction, so let me compare these two. In NLP, your experimental subject is just the model or machines. Your experiment design is just the code and data, and the cost of running your study is basically money. There are plenty of debugging methods (for example, code debugging tools and nowadays even LLMs) to help you debug your study design. Everything changes in the field of HCI. Your experimental subjects become human subjects, and your experiment design becomes your human subject study protocol, which is essentially a document detailing each step of how you run the study. The cost of running your study is your human participants' valuable time, and there are no effective debugging methods for an HCI study. [next] The core issue here is that human participants' time is valuable and limited.}
 \end{frame}
 
-\begin{frame}{Challenges}
-  \begin{figure}[htp]
-    \centering
-    \includegraphics[width=.5\linewidth]{challenge-sandbox.png}
-  \end{figure}
-  Existing LLM Agent systems mostly works in \textbf{sandboxed environments}
-\end{frame}
-
-\begin{frame}{Challenges}
-  \begin{columns}[c]
-    \begin{column}{0.48\linewidth}
-\begin{figure}[htp]
-  \centering
-  \includegraphics[width=\linewidth]{challenge-agent.png}
-\end{figure}
-    \end{column}
-    \begin{column}{0.48\linewidth}
-     \begin{figure}[htp]
-        \centering
-        \includegraphics[width=.8\linewidth]{challenge-user.png}
-      \end{figure}
-    \end{column}
-  \end{columns}
-\end{frame}
 
 % \begin{frame}{What’s the worst nightmare for a researcher?}
 %   change to UX Researcher, change to undergrad friendly version
@@ -502,10 +521,12 @@
 
 \begin{frame}[standout]
   How can we better evaluate UX Research study design before running the study?
+  \note{So here is the question: how can we better evaluate UX research study design before running the study?}
 \end{frame}
 
 \begin{frame}[standout]
   How can we better evaluate \ul{usability} testing study design before running the study
+  \note{In this case study, I am focusing on usability testing study design.}
 \end{frame}
 
 % \begin{frame}{Challenges}
@@ -518,12 +539,13 @@
 % \end{frame}
 
 \begin{frame}{Our Solution: UXAgent}
+  \note{Our answer is the UXAgent system. Let me show you the demo video.}
 \begin{figure}[htp]
   \centering
     \includegraphics[width=.8\linewidth]{figures/uxagent/uxagent.png}
   \caption{System Architecture of UXAgent}
 \end{figure}
-\url{https://www.youtube.com/watch?v=-2xpeJ04mRA}
+\centering \href{https://www.youtube.com/watch?v=-2xpeJ04mRA}{\faYoutube~Demo video}
 \end{frame}
 
 % \begin{frame}[standout]
@@ -533,35 +555,74 @@
 %     \includegraphics[width=\paperwidth]{figures/uxagent/study_configure_interface.png}
 %   \end{figure}
 % \end{frame}
-\imageframe{figures/uxagent/study_configure_interface.png}[1]
+% \imageframe{figures/uxagent/study_configure_interface.png}[1]
+
+\iflong
+\begin{frame}{Challenge 1: Existing Agents Live in Sandboxes}
+  \note{Now let me talk about our design. The first challenge we want to solve in UXAgent is that existing systems mostly work in sandbox environments, not on the real website under study.}
+  \centering
+  \includegraphics[height=.6\textheight]{challenge-sandbox.png}\\[6pt]
+  {\small Existing LLM agent systems mostly work in \textbf{sandboxed environments},\\ not on the real website under study.}
+\end{frame}
+
+\begin{frame}{Universal Browser Connector}
+  \note{To tackle this, we designed a universal browser connector (developed before other libraries like browser-use supported a browser as a tool for agents). In our browser connector, we transform the webpage components and screenshot into a simplified version of the HTML. That is processed by the perceive module, which produces an observation memory piece. Our browser connector does not require any manual per-site configuration and works natively on all websites.}
+  \centering
+  \includegraphics[width=.8\linewidth,height=.66\textheight,keepaspectratio]{figures/uxagent/perception-demo.pdf}\\[6pt]
+  {\small Parses any real web page and executes real actions on it,\\ with no manually pre-defined action space.}
+\end{frame}
+
+\begin{frame}{Challenge 2: Task Completion Is Not User Behavior}
+  \note{The second challenge is that existing web agents are optimized for task completion. For example, in a shopping scenario, they will directly go to purchase instead of simulating the complex and dynamic behavior of human users who might wonder, "Do I really want this product or not?"}
+  \begin{columns}[c]
+    \begin{column}{0.48\linewidth}
+      \centering
+      \includegraphics[width=.9\linewidth]{challenge-agent.png}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \centering
+      \includegraphics[width=.72\linewidth]{challenge-user.png}
+    \end{column}
+  \end{columns}
+  \vspace{6pt}
+  \centering {\small Existing web agents optimize \textbf{task completion},\\ not the complex and dynamic behavior of human users.}
+\end{frame}
 
 % Agent Archite
+\fi
 \begin{frame}{Agent Architecture}
+  \note{To tackle this, inspired by cognitive science research on the human mind, we designed a System 1/System 2 dual-loop thinking architecture for our agents.\iflong\else\ Fast loop: the input is perceived by the perceive module and passed to the planning module to plan a short-term, few-step plan. Then the plan is executed by the action module, which produces a structured JSON action on the webpage. Slow loop: the reflection module simulates humans' complex and dynamic reasoning behavior, while the wanderer module simulates the human mind-drifting process. Each module reads and writes from a shared memory stream, which is how the two loops interact with each other.\fi}
   \begin{figure}[htp]
     \centering
     \includegraphics[width=\linewidth]{figures/uxagent/structure.pdf}
   \end{figure}
 \end{frame}
+\iflong
 \begin{frame}{Agent Architecture - Fast Loop}
+  \note{Fast loop: the input is perceived by the perceive module and passed to the planning module to plan a short-term, few-step plan. Then the plan is executed by the action module, which produces a structured JSON action on the webpage.}
   \begin{figure}[htp]
     \centering
     \includegraphics[width=\linewidth]{figures/structure-fast@2x.png}
   \end{figure}
 \end{frame}
 \begin{frame}{Agent Architecture - Slow Loop}
+  \note{Slow loop: the reflection module simulates humans' complex and dynamic reasoning behavior, while the wanderer module simulates the human mind-drifting process.}
   \begin{figure}[htp]
     \centering
     \includegraphics[width=\linewidth]{figures/structure-slow@2x.png}
   \end{figure}
 \end{frame}
 \begin{frame}{Agent Architecture - Memory Stream}
+  \note{Each module reads and writes from a shared memory stream, which is how the two loops interact with each other.}
   \begin{figure}[htp]
     \centering
     \includegraphics[width=\linewidth]{figures/structure-memory@2x.png}
   \end{figure}
 \end{frame}
 
+\fi
 \begin{frame}{Agent Architecture - Collected Data}
+  \note{Through our simulation, the system dry-runs the simulated study on behalf of our UX researcher users. We produce simulated study data, including an action trace, a reasoning trace similar to a think-aloud study session, and raw HTML for users to analyze.}
   \begin{figure}[htp]
     \centering
     \includegraphics[width=\linewidth]{figures/data_collected.pdf}
@@ -587,26 +648,20 @@
 % \end{frame}
 
 \begin{frame}{Result Viewer Interface}
+  \note{This information is presented to the user in the result viewer interface.}
   \begin{figure}[htp]
     \centering
     \includegraphics[width=.7\linewidth]{figures/uxagent/result-viewer-detail.png}
-    \caption{Result Viewer Interface}
-  \end{figure}
-\end{frame}
-
-\begin{frame}{Universal Browser Connector}
-  \begin{figure}[htp]
-    \centering
-    \includegraphics[width=.8\linewidth]{figures/uxagent/perception-demo.pdf}
-    \caption{Universal Browser Connector}
   \end{figure}
 \end{frame}
 
 \begin{frame}[standout]
   UXAgent Evaluation: can simulated agents help UX researchers?
+  \note{To evaluate our system, we want to know: can simulated agents help UX researchers?}
 \end{frame}
 
 \begin{frame}{User Study Setup}
+  \note{We conducted a user study with 16 UX researchers. Each of them analyzed 20 simulated sessions. In each study session, they spent 30 minutes reviewing a draft study protocol prepared by us, interacted with UXAgent, and were then asked to revise their draft protocol.}
   \begin{center}
     \small 16 UX researchers \quad$\cdot$\quad 20 simulated sessions \quad$\cdot$\quad \textasciitilde30 min / session
   \end{center}
@@ -616,43 +671,12 @@
     \includegraphics[width=\linewidth]{figures/uxagent/study_flow.png}
   \end{figure}
   \vfill
-  \begin{center}
-    \small Task: buy a meat substitute (top-rated, \$100--200), stop at checkout
-  \end{center}
 \end{frame}
 
-\begin{frame}{Post-Study Ratings (Likert -2 to 2)}
-  \centering
-  \resizebox{.9\linewidth}{!}{%
-  \begin{tikzpicture}[x=1.5cm,y=0.8cm]
-    \draw[zeroln,line width=1.2pt] (0,-0.55) -- (0,4.55);
-    \likertbar{4}{1.63}{0.50}{barpos}{1.63}
-    \likertbar{3}{1.38}{0.72}{barpos}{1.38}
-    \likertbar{2}{1.00}{0.89}{barpos}{1.00}
-    \likertbar{1}{0.63}{0.81}{barpos}{0.63}
-    \draw[whisk,line width=1pt] ({-0.44-1.15},0) -- ({-0.44+1.15},0);
-    \draw[whisk,line width=1pt] ({-0.44-1.15},-0.12) -- ({-0.44-1.15},0.12);
-    \draw[whisk,line width=1pt] ({-0.44+1.15},-0.12) -- ({-0.44+1.15},0.12);
-    \draw[barneg,line width=10pt,line cap=round] (0,0) -- (-0.44,0);
-    \node[barneg,anchor=east,font=\small\bfseries] at ({-0.44-1.15-0.12},0) {$-0.44$};
-    \node[anchor=east,font=\small] at (-2.30,4) {Usability};
-    \node[anchor=east,font=\small] at (-2.30,3) {Helpfulness};
-    \node[anchor=east,font=\small] at (-2.30,2) {Satisfaction};
-    \node[anchor=east,font=\small] at (-2.30,1) {Trust};
-    \node[anchor=east,font=\small,align=right] at (-2.30,0) {LLM can\\replace humans};
-    \node[black,font=\footnotesize] at (-2,-1.0) {$-2$};
-    \node[black,font=\footnotesize] at (-1,-1.0) {$-1$};
-    \node[black,font=\footnotesize] at (0,-1.0) {0};
-    \node[black,font=\footnotesize] at (1,-1.0) {1};
-    \node[black,font=\footnotesize] at (2,-1.0) {2};
-    \node[black,font=\footnotesize\itshape] at (-2,-1.5) {disagree};
-    \node[black,font=\footnotesize\itshape] at (2,-1.5) {agree};
-    \node[black,font=\small,anchor=east] at (2,5.0) {N = 16};
-  \end{tikzpicture}}
-  \centering\small Researchers find UXAgent usable and helpful --- but reject it as a \emph{replacement} for humans.
-\end{frame}
 
+\iflong
 \begin{frame}{Protocol Iteration Outcomes}
+  \note{In our study results: 14 of our 16 UX researcher participants were able to propose further study design changes after interacting with UXAgent.}
   \begin{columns}[c]
     \begin{column}{0.36\linewidth}
       \centering
@@ -683,29 +707,65 @@
   
 \end{frame}
 
-\begin{frame}{Typical Iteration Cadence}
-  \vfill
-  \begin{figure}
-    \centering
-    \includegraphics[width=\linewidth]{figures/uxagent/cadence_flow.png}
-  \end{figure}
-  \vfill
+
+\fi
+\begin{frame}{Post-Study Ratings (Likert -2 to 2)}
+  \note{\iflong\else In our study results: 14 of our 16 UX researcher participants were able to propose further study design changes after interacting with UXAgent. \fi UX researchers in general found UXAgent usable and helpful; they became more satisfied with their study results and tended to trust the system.}
+  \centering
+  \resizebox{.8\linewidth}{!}{%
+  \begin{tikzpicture}[x=1.5cm,y=0.8cm]
+    \draw[zeroln,line width=1.2pt] (0,-0.55) -- (0,4.55);
+    \likertbar{4}{1.63}{0.50}{barpos}{1.63}
+    \likertbar{3}{1.38}{0.72}{barpos}{1.38}
+    \likertbar{2}{1.00}{0.89}{barpos}{1.00}
+    \likertbar{1}{0.63}{0.81}{barpos}{0.63}
+    \draw[whisk,line width=1pt] ({-0.44-1.15},0) -- ({-0.44+1.15},0);
+    \draw[whisk,line width=1pt] ({-0.44-1.15},-0.12) -- ({-0.44-1.15},0.12);
+    \draw[whisk,line width=1pt] ({-0.44+1.15},-0.12) -- ({-0.44+1.15},0.12);
+    \draw[barneg,line width=10pt,line cap=round] (0,0) -- (-0.44,0);
+    \node[barneg,anchor=west,font=\small\bfseries] at ({-0.44+1.15+0.12},0) {$-0.44$};
+    \node[anchor=east,font=\small] at (-2.30,4) {Usability};
+    \node[anchor=east,font=\small] at (-2.30,3) {Helpfulness};
+    \node[anchor=east,font=\small] at (-2.30,2) {Satisfaction};
+    \node[anchor=east,font=\small] at (-2.30,1) {Trust};
+    \node[anchor=east,font=\small,align=right] at (-2.30,0) {LLM can\\replace humans};
+    \node[black,font=\footnotesize] at (-2,-1.0) {$-2$};
+    \node[black,font=\footnotesize] at (-1,-1.0) {$-1$};
+    \node[black,font=\footnotesize] at (0,-1.0) {0};
+    \node[black,font=\footnotesize] at (1,-1.0) {1};
+    \node[black,font=\footnotesize] at (2,-1.0) {2};
+    \node[black,font=\footnotesize\itshape] at (-2,-1.5) {disagree};
+    \node[black,font=\footnotesize\itshape] at (2,-1.5) {agree};
+    \node[black,font=\small,anchor=east] at (2,5.0) {N = 16};
+  \end{tikzpicture}}\par\vspace{4pt}
+  \centering\small Researchers find UXAgent usable and helpful --- but reject it as a \emph{replacement} for humans.
 \end{frame}
 
-\begin{frame}[c]{Trust comes from cross-modal alignment}
-  \centering
-  {\color{barpos}\fontsize{42}{42}\selectfont ``}\par
-  \vspace{-0.2em}
-  \begin{minipage}{0.82\linewidth}\centering
-    {\LARGE\itshape I trust it pretty much because it's aligned with the reasoning.}
-  \end{minipage}\par
-  \vspace{0.5em}
-  {\bfseries --- P3}\par
-  \vspace{1.6em}
-  {\small Researchers cross-check \textbf{reasoning $\leftrightarrow$ action $\leftrightarrow$ screenshot} before trusting the data.\quad Trust rated $M=0.62$ (SD~0.81).}
-\end{frame}
+% \begin{frame}{How Researchers Used UXAgent: Four Steps}
+%   \vfill
+%   \begin{figure}
+%     \centering
+%     \includegraphics[width=\linewidth]{figures/uxagent/cadence_flow.png}
+%   \end{figure}
+%   \vfill
+%   \centering {\small Most researchers went deeper only after confirming the data was trustworthy.}
+% \end{frame}
+
+% \begin{frame}[c]{Trust Comes from Cross-Checking the Data}
+%   \centering
+%   {\color{barpos}\fontsize{42}{42}\selectfont ``}\par
+%   \vspace{-0.2em}
+%   \begin{minipage}{0.82\linewidth}\centering
+%     {\LARGE\itshape I trust it pretty much because it's aligned with the reasoning.}
+%   \end{minipage}\par
+%   \vspace{0.5em}
+%   {\bfseries --- P3}\par
+%   \vspace{1.6em}
+%   {\small Researchers cross-check \textbf{reasoning $\leftrightarrow$ action $\leftrightarrow$ screenshot} before trusting the data.\quad Trust rated $M=0.63$ (SD~0.81).}
+% \end{frame}
 
 \begin{frame}[c]{Is the behavior human-like? Mixed.}
+  \note{We then asked them if the simulated behavior was human-like, and we observed mixed feelings. Some participants noted that the reasoning behind these actions was very sensible, and to some extent the agent's behavior was convincing to them. However, another researcher felt: "I just do not think a real human participant will ever have actions like that."}
   \begin{columns}[t]
     \begin{column}{0.46\linewidth}\centering
       {\color{barpos}\large\bfseries convincing}\par\vspace{0.5em}
@@ -720,10 +780,11 @@
   \end{columns}
   \vspace{1.8em}
   \centering
-  {\small \emph{\dots but} ``users always surprise me'' (\textbf{P8}) --- real users are unpredictable too, so some surprising agent behavior may feel \emph{authentic} rather than less.}
+  {\small ``Users always surprise me'' (\textbf{P8}): real users are unpredictable too.}
 \end{frame}
 
 \begin{frame}[c]{Complement, not replace}
+  \note{Most participants disagreed that AI can replace humans as UX research participants. For example, P1 said, "I'm really afraid that researchers only rely on this and overtrust such data." Our position is that these systems are meant to augment human studies, especially for early and low-cost iteration, and they are not meant to replace real human participants.}
   \centering
   {\color{barneg}\fontsize{42}{42}\selectfont ``}\par
   \vspace{-0.2em}
@@ -733,20 +794,25 @@
   \vspace{0.5em}
   {\bfseries --- P1}\par
   \vspace{1.6em}
-  {\small Most disagreed that agents can \textbf{replace} humans ($M=-0.44$).
+  {\small Most disagreed that agents can \textbf{replace} humans.
   
   Position: \textbf{augment} human studies --- best for early, low-cost iteration.}
 \end{frame}
 
-\begin{frame}[standout]
-  We've seen UXAgent can help UX researchers ...
-  \vspace{10pt}
-  \pause
+% Transition to Case Study 2: four image slides, one spoken sentence each.
+\sayframe[Now, through UXAgent, we know that UX agents can help UX researchers in conducting usability testing studies.]{figures/transition/1-help.png}{LLM agents can help UX researchers.}
+\sayframe[But still, researchers are not sure whether their behavior is human-like,]{figures/transition/2-unsure.png}{But researchers are not sure their behavior is human-like.}
+\sayframe[and that is because we do not know how accurate LLM agents are in simulating human behavior.]{figures/transition/3-unknown.png}{We do not know how accurate LLM agents are in simulating human behavior.}
+\sayframe[So we need a way to measure it.]{figures/transition/4-measure.png}{So we need to measure it.}
 
-  Remaining question: How accurate are LLM Agents in simulating human behavior?
-\end{frame}
+\paperfoot{Can LLM Agents Simulate Multi-Turn Human Behavior? Evidence from Real Online Customer Behavior Data}{ACL 2026}{\textbf{Yuxuan Lu}, Jing Huang, Yan Han, Sisong Bei, Yaochen Xie, Yisi Sang, Zheshen Wang, Qi He, Dakuo Wang}
+\secnote{Following that topic, let me introduce our second case study: Can LLM agents simulate multi-turn human behavior? This work was accepted and presented at ACL 2026.}
+\section[Case Study 2: Can LLM Agents Simulate Multi-Turn Human Behavior?]{Case Study 2: Can LLM Agents Simulate Multi-Turn Human Behavior?}
 
-\section[Case Study 2: Can LLM Agents Simulate Multi-Turn Human Behavior?]{Case Study 2: Use Real Online Customer Behavior Data to Evaluate and Improve}
+% Case Study 2 motivation: three image slides, one spoken sentence each.
+\sayframe[As I mentioned before, in generative agent work, current systems are evaluated by their believability: having a human watch the agent's behavior and asking them how much people feel it is like a human.]{figures/transition/5-believable.png}{Current systems are evaluated by \textbf{believability}: how much people \emph{feel} it is like a human.}
+\sayframe[To measure accuracy (that is, to what extent agents' behaviors are similar to human behavior), we need to compare simulated actions with real human actions step by step.]{figures/transition/6-compare.png}{To measure \textbf{accuracy}, compare simulated actions with real human actions, step by step.}
+\sayframe[To do so, we need to collect a dataset of real human behavior.]{figures/transition/7-dataset.png}{So we need to collect a dataset of real human behavior.}
 
 % \begin{frame}{Motivation}
 %   \begin{outline}
@@ -779,9 +845,11 @@
 %   How can we better evaluate and improve LLM Agents' action accuracy in simulating human \textit{\ul{shopping}} behavior?
 % \end{frame}
 
+\secnote{Now let me introduce our task and method.}
 \subsection*{Task \& Method}
 
 \begin{frame}{Task Definition}
+  \note{In this paper, we focus on the human behavior simulation task, which is formally defined as generating the next user action based on the context and past actions. Specifically in the online shopping scenario, we have the past context, reasoning, and action as input, as well as the current context. The model is then trained to predict a reasoning and action for the current step.}
   \begin{outline}
     \1 We focus on the \textbf{human behavior simulation task}
       \2 Generate the next user action based on the context and past actions.
@@ -794,6 +862,7 @@
 \end{frame}
 
 \begin{frame}{Dataset}
+  \note{In this work, we present ShopCard, a large-scale real human behavior dataset collected from Amazon. This data contains more than 200k user actions, 30k user sessions, and 3k users.}
   \begin{columns}[c]
     \begin{column}{0.40\linewidth}
       \centering
@@ -821,7 +890,9 @@
   \centering{\small Collected from a real-world online shopping platform.}
 \end{frame}
 
+\iflong
 \begin{frame}{Context}
+  \note{Similar to before, the context is basically the website HTML, but stripped: removing all the JS, the CSS, and that kind of invisible and structural stuff, keeping only the simplified HTML for the agent.}
   \begin{columns}[c]
     \begin{column}{0.44\linewidth}
       \centering
@@ -841,6 +912,7 @@
   \centering {\small JS/CSS stripped, page structure kept; each interactable element gets a unique name (e.g.\ \code{product_form.add_to_cart}).}
 \end{frame}
 \begin{frame}{Action}
+  \note{The action is defined as raw browser actions by the user, for example: clicking on the mouse, typing on the keyboard, and terminating the browser window. We specifically chose to design the action space not to be shopping-specific (like purchase, search, add to cart, and those kinds of shopping-specific action sets). We avoided that design because we want the same setup to be able to generalize to scenarios beyond shopping.}
   \centering
   {\small \textbf{Action} = the next \emph{raw browser action} by the user}\\[14pt]
   \begin{tikzpicture}[
@@ -868,7 +940,9 @@
 \end{frame}
 
 
+\fi
 \begin{frame}{Reasoning}
+  \note{\iflong\else Similar to before, the context is basically the website HTML, but stripped: removing all the JS, the CSS, and that kind of invisible and structural stuff, keeping only the simplified HTML for the agent. The action is defined as raw browser actions by the user, for example: clicking on the mouse, typing on the keyboard, and terminating the browser window. We avoided a shopping-specific action space because we want the same setup to generalize to scenarios beyond shopping. \fi The reasoning is not present in our dataset because Amazon is not a mind reader, right? We don't know what our users were thinking, so we use a teacher LLM to take a look at the context and the action and ask it to write the missing reasoning as synthetic data.}
   \centering
   \begin{tikzpicture}[
       box/.style={rounded corners=6pt, minimum width=2.6cm, minimum height=1cm, font=\small\bfseries},
@@ -913,6 +987,7 @@
 % \end{frame}
 
 \begin{frame}{Finetuning LLMs}
+  \note{The LLM is fine-tuned to predict the next reasoning and action pair. Training: the whole session is input as a whole, and the loss is only calculated on the reasoning and action tokens. Inference: we input the context and ask the model to predict the next reasoning and action.}
   \centering
   {\small Fine-tune the LLM to predict the next $\langle$Reasoning, Action$\rangle$}\\[12pt]
   \begin{tikzpicture}[x=0.8cm,
@@ -960,9 +1035,11 @@
   %   \2 Output the next action and reasoning.
 \end{frame}
 
+\secnote{Now let me introduce our evaluation and experiments.}
 \subsection{Evaluation and Experiments}
 
 \begin{frame}{Evaluation Metrics}
+  \note{Firstly, on the next action prediction task, we measure exact match accuracy. That is, the agent's action is only considered correct when both the predicted action type (click, type, or terminate) as well as the click target (such as add to cart, the button being clicked, and the search keyword) exactly match the ground-truth action. [next] Also, to compare our work with prior works in the recommender system domain, we measure session-level outcome. That is essentially a binary classification task between the "buy now" and terminate actions, and we use F1 score for this task.}
   \begin{columns}[t]
     \begin{column}{0.5\linewidth}
       \centering
@@ -1026,8 +1103,9 @@
 % \end{frame}
 
 \begin{frame}{Results -- Accuracy \& F1}
+  \note{Here we showcase that on both tasks, the strongest frontier model at that time, DeepSeek-R1, still lags behind 7B Qwen models fine-tuned on our dataset. That is where we showcase that prompting is not all you need.}
   \centering
-  \resizebox{\linewidth}{!}{%
+  \resizebox{.92\linewidth}{!}{%
   \begin{tikzpicture}[
       vlabel/.style={font=\scriptsize\bfseries,anchor=south,inner sep=1.6pt},
       xlab/.style={font=\small,anchor=north east,rotate=28,text=black,inner sep=1pt},
@@ -1049,54 +1127,56 @@
       \node[font=\bfseries,anchor=south] at (3.3,40) {Next Action \textemdash\ Accuracy (\%)};
       \foreach \g in {10,20,30}{
         \draw[gridln,line width=0.7pt] (0.15,\g) -- (6.9,\g);
-        \node[font=\footnotesize,text=gray,anchor=east,inner sep=2.5pt] at (0.15,\g) {\g};
+        \node[font=\footnotesize,text=black,anchor=east,inner sep=2.5pt] at (0.15,\g) {\g};
       }
       \draw[gray!55,line width=1pt] (0.15,0) -- (6.9,0);
       \fill[barbase] (\bx-\bw,0) rectangle (\bx+\bw,11.86);
-      \node[vlabel,text=barbase] at (\bx,11.86) {11.86};
+      \node[vlabel,text=black] at (\bx,11.86) {11.86};
       \foreach \cx/\sv/\pv in {\ga/16.67/17.26, \gb/14.17/15.84, \gc/9.31/15.77}{
         \fill[barsft] (\cx-\sep-\bw,0) rectangle (\cx-\sep+\bw,\sv);
-        \node[vlabel,text=barsft] at (\cx-\sep,\sv) {\sv};
+        \node[vlabel,text=black] at (\cx-\sep,\sv) {\sv};
         \fill[barpos] (\cx+\sep-\bw,0) rectangle (\cx+\sep+\bw,\pv);
         \node[vlabel,text=barpos] at (\cx+\sep,\pv) {\pv};
       }
       \node[xlab] at (\bx,-1) {DeepSeek-R1};
-      \node[xlab] at (\ga,-1) {Qwen-7B};
+      \node[xlab] at (\ga,-1) {Qwen2.5-7B};
       \node[xlab] at (\gb,-1) {Mistral-7B};
-      \node[xlab] at (\gc,-1) {Llama-3B};
+      \node[xlab] at (\gc,-1) {Llama-3.2-3B};
     \end{scope}
     \begin{scope}[shift={(\PB,0)}]
       \node[font=\bfseries,anchor=south] at (3.3,40) {Session Outcome \textemdash\ F1 (\%)};
       \foreach \g in {10,20,30}{
         \draw[gridln,line width=0.7pt] (0.15,\g) -- (6.9,\g);
-        \node[font=\footnotesize,text=gray,anchor=east,inner sep=2.5pt] at (0.15,\g) {\g};
+        \node[font=\footnotesize,text=black,anchor=east,inner sep=2.5pt] at (0.15,\g) {\g};
       }
       \draw[gray!55,line width=1pt] (0.15,0) -- (6.9,0);
       \fill[barbase] (\bx-\bw,0) rectangle (\bx+\bw,20.01);
-      \node[vlabel,text=barbase] at (\bx,20.01) {20.01};
+      \node[vlabel,text=black] at (\bx,20.01) {20.01};
       \foreach \cx/\sv/\pv in {\ga/26.92/33.86, \gb/17.99/30.12, \gc/4.73/33.99}{
         \fill[barsft] (\cx-\sep-\bw,0) rectangle (\cx-\sep+\bw,\sv);
-        \node[vlabel,text=barsft] at (\cx-\sep,\sv) {\sv};
+        \node[vlabel,text=black] at (\cx-\sep,\sv) {\sv};
         \fill[barpos] (\cx+\sep-\bw,0) rectangle (\cx+\sep+\bw,\pv);
         \node[vlabel,text=barpos] at (\cx+\sep,\pv) {\pv};
       }
       \node[xlab] at (\bx,-1) {DeepSeek-R1};
-      \node[xlab] at (\ga,-1) {Qwen-7B};
+      \node[xlab] at (\ga,-1) {Qwen2.5-7B};
       \node[xlab] at (\gb,-1) {Mistral-7B};
-      \node[xlab] at (\gc,-1) {Llama-3B};
+      \node[xlab] at (\gc,-1) {Llama-3.2-3B};
     \end{scope}
   \end{tikzpicture}}
 
   \vspace{2pt}
-  \centering {\small \textbf{Prompting is not all you need:} small fine-tuned models beat the best prompted model, and synthesized \emph{reasoning} lifts outcome F1 further.}
+  \centering {\small \textbf{Prompting is not all you need:} fine-tuned with synthesized \emph{reasoning}, every small model beats the best prompted model on both metrics.}
 \end{frame}
 
-\begin{frame}{Results -- Distribution}
-  \begin{figure}
-    \includegraphics[width=\linewidth]{figures/finetuned_web_agent/action_distribution_below_labels.pdf}
-    \caption{Distribution of the action types in the dataset.}
-  \end{figure}
+\iflong
+\begin{frame}{Results -- Action Distribution}
+  \note{Further, we illustrate the distribution of user actions by model. Humans often revise their search keyword and do another search when they cannot find the desired product, and they have way more terminate actions compared to purchase actions. Untrained models, such as Claude Sonnet and DeepSeek-R1, hardly ever revise their search keyword to do another search, and they make way more purchases compared to human actions. Our fine-tuned Qwen model matches human behavior by learning how to revise search queries and learning when to purchase and when not to purchase.}
+  \centering
+  \includegraphics[width=\linewidth,height=.66\textheight,keepaspectratio]{figures/finetuned_web_agent/action_distribution_below_labels.pdf}\\[6pt]
+  {\small Prompted models overuse filters and purchase too often; the fine-tuned model is closer to the human mix of actions.}
 \end{frame}
+\fi
 
 % \begin{frame}{Ablation Study}
 %   \begin{outline}
@@ -1155,29 +1235,67 @@
 %   \end{outline}
 % \end{frame}
 
-\begin{frame}{SFT Imitates, RL Explores}
-  \centering
-  \figorplaceholder{figures/webserv/sft-vs-rl.png}{Two panels, yellow robot style. Left ``SFT'': robot steps exactly inside a line of existing human footprints that ends at a dead end (off-policy imitation can only reproduce behaviors in the data). Right ``RL'': robot at a fork of paths, one marked with a red X and one with a green check, walking a newly discovered path to a gold trophy (exploration plus reward finds new strategies). Speaker note: next question, how can RL further improve LLMs for human behavior simulation?}
-  % Original text:
-  % Supervised fine-tuning improves simulation accuracy, but it remains fundamentally limited.
-  % As an off-policy learning paradigm, SFT can only reproduce behaviors present in offline data or teacher-generated traces, rather than explore and learn new strategies.
-  % This places an inherent ceiling on performance.
-  % Beyond supervised fine-tuning, how can reinforcement learning further improve LLMs for human behavior simulation?
+% \begin{frame}{SFT Imitates, RL Explores}
+%   \centering
+%   \figorplaceholder[.64\textheight]{figures/webserv/sft-vs-rl.png}{Two panels, yellow robot style. Left ``SFT'': robot steps exactly inside a line of existing human footprints that ends at a dead end (off-policy imitation can only reproduce behaviors in the data). Right ``RL'': robot at a fork of paths, one marked with a red X and one with a green check, walking a newly discovered path to a gold trophy (exploration plus reward finds new strategies). Speaker note: next question, how can RL further improve LLMs for human behavior simulation?}
+%   % Original text:
+%   % Supervised fine-tuning improves simulation accuracy, but it remains fundamentally limited.
+%   % As an off-policy learning paradigm, SFT can only reproduce behaviors present in offline data or teacher-generated traces, rather than explore and learn new strategies.
+%   % This places an inherent ceiling on performance.
+%   % Beyond supervised fine-tuning, how can reinforcement learning further improve LLMs for human behavior simulation?
+%   \\[6pt]
+%   {\small SFT can only reproduce behavior that is already in the offline data.}\\[2pt]
+%   {\small\bfseries Can reinforcement learning take simulated users further?}
+% \end{frame}
+
+% Transition to Case Study 3: four image slides, one spoken sentence each.
+\sayframe[So now we know that off-the-shelf LLMs cannot simulate human behavior accurately,]{figures/transition/8-inaccurate.png}{Now we know that off-the-shelf LLMs cannot simulate human behavior accurately.}
+\sayframe[and we also prove that reasoning helps in this process.]{figures/transition/9-reasoning.png}{We also know that reasoning helps.}
+\sayframe[Nowadays reasoning models like DeepSeek-R1 and DeepSeek-V3 are trained with RL,]{figures/transition/11-reasoning-rl.png}{And reasoning models are trained with RL.}
+
+\iffalse % cut for time: DeepSeekMath and o1 evidence slides
+\begin{frame}{RL for Reasoning: DeepSeekMath (2024)}
+  \begin{columns}[c]
+    \begin{column}{0.58\linewidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/firefly/deepseekmath-math.png}
+    \end{column}
+    \begin{column}{0.42\linewidth}
+      {\color{barpos}\fontsize{40}{44}\selectfont\textbf{51.7\%}}\\[2pt]
+      {\small on competition-level MATH with a 7B model, approaching Gemini-Ultra and GPT-4}\\[14pt]
+      {\small Introduced \textbf{GRPO}: RL where the reward is simply whether the final answer matches.}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\section[Case Study 3: Making Agents RL-Ready]{Case Study 3: Making Agents RL-Ready: an Environment to Act in, and Verified Rewards to Learn from}
+\begin{frame}{RL for Reasoning: OpenAI o1 (2024)}
+  \centering
+  \includegraphics[width=.92\linewidth]{figures/firefly/o1-benchmarks.png}\\[10pt]
+  {\small Large-scale RL teaches the model to think before it answers.}\\
+  {\small\bfseries AIME 13.4 $\rightarrow$ 83.3, Codeforces percentile 11 $\rightarrow$ 89 over GPT-4o.}
+\end{frame}
+\fi
+
+\sayframe[so naturally the next step is: how can we use RL to further improve performance?]{figures/transition/10-rl.png}{So the next step is to see how we can use RL.}
+
+\nopaperfoot
+\secnote{Now let me introduce our third case study: toward RL for simulated users, a place to act and a signal to learn from.}
+\section[Case Study 3: Toward RL for Simulated Users]{Case Study 3: Toward RL for Simulated Users: a Place to Act and a Signal to Learn from}
 
 \begin{frame}[standout]
-  RL needs two things:
+  To train a simulated user with RL, we need two things:
   \vspace{6pt}
 
   {\Large a \ul{place to act} \quad and \quad a \ul{signal to learn from}}
+  \note{To train simulated agents with RL, we basically need two things: an environment (a place to act) and a signal to learn from (the training data).}
 \end{frame}
 
+\paperfoot{WebServ: A Browser-Server Environment for Efficient Training of Reinforcement Learning-based Web Agents at Scale}{Under review at ARR}{\textbf{Yuxuan Lu}, Jing Huang, Hui Liu, Jiri Gesi, Yan Han, Shihan Fu, Tianqi Zheng, Dakuo Wang}
+\secnote{Firstly, for the environment, let me introduce my work, WebServ, a browser-server environment for RL agents.}
 \subsection{WebServ: A Browser-Server Environment for RL Web Agents}
 
-
 \begin{frame}{Web Browsers are NOT RL-Ready}
+  \note{Researchers doing web agent RL research have come to the conclusion that web environments are not RL-ready. Firstly, on the web browser side, existing web browser connectors or web browser tools for agents require either per-site setup (meaning the user needs to set up a customized parser for each site) or they produce noisy context and noisy pages for the web agent that pollute the policy model.}
   \centering
   \figorplaceholder{figures/webserv/browser-not-rl-ready.png}{Two panels, yellow robot style. Left ``Per-site setup'': tired robot surrounded by several browser windows, each with its own wrench or adapter that must be hand-fitted (requires per-site configuration or relies on site features). Right ``Noisy pages'': confused robot in front of a window overflowing with pop-ups, ads, cookie banners and tangled wires (noisy context and action).}
   % Original bullets:
@@ -1187,6 +1305,7 @@
 \end{frame}
 
 \begin{frame}{Web Servers are NOT RL-Ready}
+  \note{On the other side, web servers themselves are also not RL-ready. Web servers are heavy to launch and heavy to run, so existing web agent RL works mostly have multiple agents with a shared web server. This causes weird behaviors: for example, in a shopping scenario, one agent may add something to the shopping cart and another agent may see a random item pop up in their cart. All this contributes to costly rollouts.}
   \centering
   \figorplaceholder{figures/webserv/server-not-rl-ready.png}{Three panels, yellow robot style. Left ``Heavy'': robot drags a huge server container with an hourglass and coins (expensive, slow, large image size). Middle ``Shared'': two robots bump into each other over one server and one keyboard (single agent per server, lack of isolation). Right ``Costly rollouts'': long queue of robots waiting at one server under a ticking clock (rollout is expensive).}
   % Original bullets:
@@ -1197,15 +1316,15 @@
 \end{frame}
 
 \begin{frame}{System Architecture}
+  \note{To tackle these challenges, we present WebServ, a full-stack, RL-ready web RL training environment where each agent gets to interact with their own lightweight, isolated web browser and web server.}
   % \begin{columns}[c]
   %   \begin{column}{0.48\linewidth}
   %     \textbf{Isolation vs. scalability.} Existing web environments rely on a shared server container that leads to cross-agent interference; \projectname creates lightweight per-agent containers to ensure isolation and scalable rollouts for RL training.
   %   \end{column}
   %   \begin{column}{0.52\linewidth}
-      \begin{figure}
-        \includegraphics[width=.45\linewidth]{figures/webserv/teaser.png}
-        % \caption{System architecture of \projectname.}
-      \end{figure}
+      \centering
+      \includegraphics[height=.68\textheight]{figures/webserv/teaser.png}\\[4pt]
+      {\small Each agent gets its own lightweight, isolated browser and web server.}
   %   \end{column}
   % \end{columns}
 \end{frame}
@@ -1244,16 +1363,8 @@
 %   \end{outline}
 % \end{frame}
 
-\begin{frame}{Evaluation Highlights}
-  \begin{outline}
-    \1 \projectname + Claude 4.5: 40.0\% (Shopping), 62.9\% (CMS), 50.0\% (GitLab) on WebArena-Lite.
-    \1 Faster spin-up: launch latency \textbf{$\sim$5$\times$} faster.
-    \1 Storage: \textbf{$\sim$240$\times$} smaller persistent storage.
-    \1 200+ concurrent containers on a single host.
-  \end{outline}
-\end{frame}
-
 \begin{frame}{Benchmarks vs. Vanilla WebArena}
+  \note{To evaluate our design: to benchmark our web browser design, we compare our web browser environment design with vanilla WebArena across several models. Across closed-source models like GPT-4o, reasoning models like OpenAI o3, and open-source models such as Llama 3.1, our WebServ environment consistently boosts model performance across the Shopping, CMS, and GitLab environments in WebArena.\iflong\else\ To evaluate the web server part of our design, we measure system efficiency (launch speed, storage, and memory needs) for our web server versus the naive Docker implementation. We can cut latency by 5x and storage by more than 200x at similar RAM and memory consumption, making it possible to run 200+ concurrent containers on a single host.\fi}
   \begin{table}[t]
     \centering
     \begin{booktabs}{
@@ -1272,7 +1383,7 @@
     \projectname & Llama-3.1-8B & 11.1 & 11.4 & 16.7 \\
     \bottomrule
     \end{booktabs}
-    \caption{Single-prompt success rate (\%) on WebArena-Lite. \projectname lifts accuracy across proprietary and open-source models.}
+    \caption{Single-prompt success rate (\%) on WebArena-Lite. With the same model, \projectname matches or raises the success rate on every site.}
   \end{table}
 \end{frame}
 
@@ -1321,7 +1432,9 @@
 %   \end{table}
 % \end{frame}
 
+\iflong
 \begin{frame}{System Efficiency}
+  \note{To evaluate the web server part of our design, we measure system efficiency (launch speed, storage, and memory needs) for our web server versus the naive Docker implementation. We can cut latency by 5x and storage by more than 200x at similar RAM and memory consumption, making it possible to run 200+ concurrent containers on a single host.}
   \begin{table}[t]
     \centering
     \begin{booktabs}{
@@ -1336,23 +1449,182 @@
     Memory & 1.74\,GiB & 1.63\,GiB \\
     \bottomrule
     \end{booktabs}
-    \caption{Incus-based containers cut launch latency ($\sim$5$\times$) and storage ($\sim$240$\times$) at similar RAM.}
+    \caption{Incus-based containers cut launch latency ($\sim$5$\times$) and storage ($\sim$240$\times$) at similar RAM: 200+ concurrent containers on a single host.}
   \end{table}
 \end{frame}
 
-\begin{frame}[standout]
-  WebServ gives agents a \ul{place to act}.
-  \vspace{10pt}
-  \pause
+% \begin{frame}[standout]
+%   WebServ gives simulated users a \ul{place to act}.
+%   \vspace{10pt}
+%   \pause
+%
+%   Where does a \ul{verified} learning signal come from?
+% \end{frame}
 
-  Where does a \ul{verified} learning signal come from?
+\fi
+\begin{frame}{RL Training Inside \projectname}
+  \note{And we can actually train with RL inside WebServ. We take two open models, Qwen3-4B and Qwen3-30B-A3B, bootstrap them with supervised fine-tuning, and then train them with GRPO for 100 steps entirely within WebServ. The 4B model goes from 53.6 to 57.3 mean accuracy on WebArena-Lite. That is above Claude 4.5 Sonnet at 50.0, and above Llama-3.1-8B with WebAgent-R1 at 51.8. The 30B model goes from 58.2 to 61.8.}
+  \begin{table}[t]
+    \centering
+    \small
+    \begin{booktabs}{
+      colspec = {l l c c c c},
+      row{1} = {font=\bfseries},
+      row{7,9} = {font=\bfseries}
+    }
+    \toprule
+    Model & Method & Shopping & CMS & GitLab & Mean \\
+    \midrule
+    Qwen3-4B & Single-Prompt & 22.2 & 22.9 & 30.0 & 24.5 \\
+    Qwen3-30B-A3B & Single-Prompt & 26.7 & 40.0 & 43.3 & 35.5 \\
+    Llama-3.1-8B + WebAgent-R1 & RL & 44.4 & 57.1 & 56.7 & 51.8 \\
+    Claude 4.5 Sonnet & Single-Prompt & 40.0 & 62.9 & 50.0 & 50.0 \\
+    \midrule
+    Qwen3-4B & SFT & 53.3 & 51.4 & 56.7 & 53.6 \\
+    Qwen3-4B & RL in \projectname & 60.0 & 54.3 & 56.7 & 57.3 \\
+    Qwen3-30B-A3B & SFT & 64.4 & 54.3 & 53.3 & 58.2 \\
+    Qwen3-30B-A3B & RL in \projectname & 71.1 & 57.1 & 53.3 & 61.8 \\
+    \bottomrule
+    \end{booktabs}
+    \caption{Accuracy (\%) on WebArena-Lite. RL: 100 GRPO steps inside \projectname, starting from the SFT checkpoint.}
+  \end{table}
 \end{frame}
 
+% Transition to Firefly: three image slides, one spoken sentence each.
+\sayframe[Web agent scenarios are now RL-ready: we are able to train web agents with reinforcement learning. The next step is how we can obtain the necessary training data.]{figures/transition/12-env.png}{Now we have an environment.}
+\sayframe[A simulated user is essentially a tool-calling agent. Web agents broadly simulate human web browsing behavior using tools to interact with browsers, but current LLMs still fall behind on tool calling.]{figures/transition/13-toolcall.png}{A simulated user is essentially a tool-calling agent.}
+\sayframe[So we need to tackle tool calling first, and then later come back to simulated users.]{figures/transition/14-first-tools.png}{So we first solve tool calling, then come back to simulated users.}
+
+\paperfoot{Firefly: Illuminating Large-Scale Verified Tool-Call Data Generation from Real APIs}{NeurIPS 2026}{\textbf{Yuxuan Lu}, Ziyi Wang, Yingzhou Lu, Yisi Sang, Jiri Gesi, Xianfeng Tang, Yimeng Zhang,\\ Zhenwei Dai, Hui Liu, Hanqing Lu, Chen Luo, Qi He, Benoit Dumoulin, Jing Huang, Dakuo Wang}
+\secnote{Today, let me introduce our work: Firefly: Illuminating Large-Scale Verified Tool-Calling Data Generation from Real APIs. This work is accepted at NeurIPS 2026, and I will be presenting it in Atlanta.}
 \subsection{Firefly: Verified Tool-Call Data from Real APIs}
 
+\iffalse % cut for time: RLVR loop diagram
+\begin{frame}{What RL with Verifiable Rewards (RLVR) Needs}
+  \centering
+  \resizebox{.96\linewidth}{!}{%
+  \begin{tikzpicture}[
+      box/.style={rounded corners=6pt, inner sep=7pt, align=center, font=\small},
+      att/.style={rounded corners=3pt, fill=actbg, text=actfg, font=\ttfamily\scriptsize, minimum width=1.7cm, minimum height=0.5cm},
+      hd/.style={font=\small\bfseries},
+      arr/.style={-{Stealth[length=6pt]}, line width=1.2pt, tickgray}]
+    % task with key
+    \node[hd] at (0,1.6) {Task};
+    \node[box, fill=rsnbg, text width=3.3cm, execute at begin node={\hyphenpenalty=10000}] (task) at (-0.2,0) {a question\\ \textbf{+ its ground truth /\\ evaluation rubric}};
+    % policy
+    \node[hd] at (3.4,1.6) {1. Roll out};
+    \node[font=\fontsize{26}{26}\selectfont] (bot) at (3.4,0.1) {\faRobot};
+    \node[font=\footnotesize, anchor=north] at (bot.south) {policy};
+    % attempts
+    \node[att] (a1) at (6.2,0.75)  {attempt 1};
+    \node[att] (a2) at (6.2,0)     {attempt 2};
+    \node[att] (a3) at (6.2,-0.75) {attempt 3};
+    % verify
+    \node[hd] at (9.2,1.6) {2. Verify};
+    \node[barpos, font=\large] (v1) at (9.2,0.75)  {\faCheck};
+    \node[barneg, font=\large] (v2) at (9.2,0)     {\faTimes};
+    \node[barpos, font=\large] (v3) at (9.2,-0.75) {\faCheck};
+    \node[font=\footnotesize, align=center] at (9.2,-1.55) {compare with the ground\\ truth / evaluation rubric};
+    % reward
+    \node[hd] at (12.0,1.6) {3. Reward};
+    \node[box, fill=gray!12, font=\ttfamily\small] (rw) at (12.0,0) {1\\0\\1};
+    % arrows
+    \draw[arr] (task) -- (bot);
+    \draw[arr] (bot.east) -- (a1.west);
+    \draw[arr] (bot.east) -- (a2.west);
+    \draw[arr] (bot.east) -- (a3.west);
+    \draw[arr] (a1) -- (v1);
+    \draw[arr] (a2) -- (v2);
+    \draw[arr] (a3) -- (v3);
+    \draw[arr] (10.0,0) -- (rw.west);
+    \draw[arr] (rw.south) |- (7.7,-2.4) -| (3.4,-0.8);
+    \node[font=\footnotesize, text=black, fill=white, inner sep=2pt] at (7.7,-2.4) {4. update the policy toward the rewarded attempts};
+  \end{tikzpicture}}
+\end{frame}
+\fi
+
+\begin{frame}{What RL for Tool Calling Needs}
+  \note{What does RL for tool-calling agents need? Each training task requires: one, a natural language task (for example, "Which domain was registered first, Amazon or Netflix, and how many years apart?"). Two, a ground-truth answer or a concisely defined reward function used to evaluate whether the model's answer is correct.}
+  \centering
+  \resizebox{.72\linewidth}{!}{%
+  \begin{tikzpicture}[
+      box/.style={rounded corners=6pt, inner sep=8pt, align=left, text width=3.9cm,
+                  execute at begin node={\hyphenpenalty=10000}},
+      hd/.style={font=\small\bfseries, anchor=south west, inner sep=2pt},
+      arr/.style={-{Stealth[length=6pt]}, line width=1.2pt, tickgray}]
+    \node[box, fill=rsnbg, font=\small\itshape] (t) at (0,0)
+      {``Which domain was registered first, amazon.com or netflix.com, and how many years apart?''};
+    \node[box, fill=actbg, text=actfg, font=\ttfamily\small] (a) at (6.2,0)
+      {\{first: amazon.com,\\ \ years\_apart: 3\}};
+    \node[hd, rsnfg] at (t.north west) {Task};
+    \node[hd, actfg] at (a.north west) {Ground truth};
+    \draw[arr] (t) -- (a);
+  \end{tikzpicture}}\\[14pt]
+  {\small {\color{barpos}\faCheck}~a natural task \qquad
+          {\color{barpos}\faCheck}~an answer that is actually correct}\\[6pt]
+  {\small\bfseries For thousands of tasks, across hundreds of APIs.}
+\end{frame}
+
+\iffalse % cut for time: human-crafted data and its price
+\begin{frame}{Human-Crafted Verified Data Does Not Scale}
+  \begin{columns}[c]
+    \begin{column}{0.44\linewidth}
+      {\small\bfseries Open, human-curated tool-use data}\\[6pt]
+      {\small \textbf{Tau2-Bench}: 279 tasks over 68 APIs, each with a hand-checked goal state.}\\[6pt]
+      {\small \textbf{API-Bank}: 1,888 annotated tool-use dialogues.}\\[10pt]
+      {\small Carefully verified, but small, and built one task at a time.}
+    \end{column}
+    \begin{column}{0.54\linewidth}
+      {\color{barpos}\fontsize{24}{28}\selectfont\textbf{\$200--\$2,000}}\\
+      {\small typical price of one RL task bought by AI labs}\\[4pt]
+      {\color{barpos}\fontsize{24}{28}\selectfont\textbf{\$20K}}\\
+      {\small for one replicated website to train in}\\[4pt]
+      {\color{barpos}\fontsize{24}{28}\selectfont\textbf{\$1B+}}\\
+      {\small Anthropic discussed spending on RL environments in a year}
+    \end{column}
+  \end{columns}
+  \vspace{10pt}
+  \centering {\small Big labs buy it, often exclusively at 4--5$\times$ the price; academia cannot.}\\
+  {\small\bfseries Verified, but every new task and API costs more money.}
+\end{frame}
+\fi
+
+\begin{frame}{Automated Pipelines: Forward Generation}
+  \note{Existing automated data generation pipelines use a forward generation pattern. One: they write the task: an LLM takes all the tool descriptions as input and writes a task based on them. Two: a solver model attempts to solve the task and comes up with a trajectory. Three: the solver model's final answer is used as the ground truth. [next] This pattern is widely used across tool-calling datasets (such as Toucan), but it has notable flaws. The generated task may be impossible. For example, if the agent is given a weather query tool that only works in China, it might generate a task asking for the weather in Boston in 2026. Because tasks are generated purely from tool descriptions, there is no guarantee that the final state is reachable. And if the solver model makes a mistake, you end up with noisy ground truth. Essentially, you are distilling the solver model's performance rather than training a model that can surpass it.}
+  \centering
+  \resizebox{.96\linewidth}{!}{%
+  \begin{tikzpicture}[
+      box/.style={rounded corners=6pt, inner sep=8pt, align=left, text width=3.9cm, minimum height=3.1cm,
+                  execute at begin node={\hyphenpenalty=10000}},
+      hd/.style={font=\small\bfseries, anchor=south west, inner sep=2pt},
+      arr/.style={-{Stealth[length=6pt]}, line width=1.2pt, tickgray}]
+    \node[box, fill=gray!12, font=\small] (t) at (0,0)
+      {Input: all tool descriptions.\\[4pt] An LLM writes a task that uses these tools.};
+    \node[box, fill=gray!12, font=\small] (tr) at (5.3,0)
+      {A separate solver model rolls out a trajectory of tool calls for that task.};
+    \node[box, fill=gray!12, font=\small] (a) at (10.6,0)
+      {The solver's final answer becomes the ground truth.};
+    \node[hd] at (t.north west) {1. Write the task};
+    \node[hd] at (tr.north west) {2. Solver rollout};
+    \node[hd] at (a.north west) {3. Ground truth};
+    \draw[arr] (t) -- (tr);
+    \draw[arr] (tr) -- (a);
+    \node<2->[font=\small, text=barneg, text width=4.1cm, align=left, anchor=north,
+          execute at begin node={\hyphenpenalty=10000}] at (0,-1.85)
+      {\faTimes~The task may be impossible: its final state is unreachable.};
+    \node<2->[font=\small, text=barneg, text width=4.1cm, align=left, anchor=north,
+          execute at begin node={\hyphenpenalty=10000}] at (5.3,-1.85)
+      {\faTimes~The solver may get it wrong: then the ground truth is wrong.};
+    \path (0,-3.3);
+  \end{tikzpicture}}\\[12pt]
+  \visible<2->{{\small ToolAlpaca, APIGen-MT, Toucan: scalable, up to 1.5M tasks.}\\[4pt]
+  {\small\bfseries Nothing guarantees the ground truth is correct.}}
+\end{frame}
+
+\iffalse % cut for time: pick-two slide and the question standout
 \begin{frame}{Scalable, Real, Verifiable: Pick Two}
   \centering
-  \figorplaceholder[.7\textheight]{figures/firefly/pick-two.png}{Three panels, yellow robot style. Left ``Human annotation'': one tired robot hand-writes tool-call examples while a wall of hundreds of APIs waits (reliable, but expensive and cannot cover the long tail of real APIs). Middle ``Simulated APIs'': robot plays with a cardboard toy server while the real server behind glass answers differently (responses diverge from real API behavior). Right ``Task first'': robot writes a task, then imagines a chain of tool calls ending in a question mark with a crossed-out answer (no ground-truth trajectory or final state to verify against).}\\[6pt]
+  \figorplaceholder[.66\textheight]{figures/firefly/pick-two.png}{Three panels, yellow robot style. Left ``Human annotation'': one tired robot hand-writes tool-call examples while a wall of hundreds of APIs waits (reliable, but expensive and cannot cover the long tail of real APIs). Middle ``Simulated APIs'': robot plays with a cardboard toy server while the real server behind glass answers differently (responses diverge from real API behavior). Right ``Task first'': robot writes a task, then imagines a chain of tool calls ending in a question mark with a crossed-out answer (no ground-truth trajectory or final state to verify against).}\\[6pt]
   {\small {\color{barneg}\faTimes}~not scalable \qquad {\color{barneg}\faTimes}~not real \qquad {\color{barneg}\faTimes}~not verifiable}
   % Speaker (paper intro, para 1): training needs large-scale trajectories with correct intermediate calls and
   % verifiable outcomes. Human annotation is reliable but expensive and domain-specific. Synthetic pipelines either
@@ -1360,10 +1632,12 @@
 \end{frame}
 
 \begin{frame}[standout]
-  How can we get tool-call training data that is \ul{scalable}, \ul{real}, and \ul{verifiable} at the same time?
+  How can we get tool-call training data that is \ul{scalable}, \ul{real}, and \ul{verifiable}?
 \end{frame}
+\fi
 
 \begin{frame}{Key Idea: Invert the Pipeline}
+  \note{Our key idea is to invert the pipeline. Unlike prior work using forward generation, we use a back-chaining method: we explore and execute real APIs first, and then, based on the observed and cached states, we backwards-synthesize tasks that are correct by construction.}
   \centering
   \resizebox{\linewidth}{!}{%
   \begin{tikzpicture}[
@@ -1373,13 +1647,13 @@
     % forward generation
     \node[lbl] at (-0.3,0) {Forward generation\\{\footnotesize\mdseries prior work}};
     \node[box, fill=gray!15] (t1)  at (1.3,0) {Task\\{\footnotesize written first}};
-    \node[box, fill=gray!15] (tr1) at (4.9,0) {Trajectory\\{\footnotesize LLM-imagined}};
-    \node[box, fill=gray!15] (a1)  at (8.5,0) {Answer\\{\footnotesize unverified}};
+    \node[box, fill=gray!15] (tr1) at (4.9,0) {Trajectory\\{\footnotesize solver rollout}};
+    \node[box, fill=gray!15] (a1)  at (8.5,0) {Ground truth\\{\footnotesize unverified}};
     \draw[arr] (t1) -- (tr1);
     \draw[arr] (tr1) -- (a1);
     \node[barneg, font=\small, anchor=west] at (10.2,0) {\faTimes~hope it is solvable};
     % back-chaining
-    \node[lbl] at (-0.3,-2.4) {Back-chaining\\{\footnotesize\mdseries Firefly}};
+    \node[lbl] at (-0.3,-2.4) {Back-chaining\\{\footnotesize\mdseries \firefly}};
     \node[box, fill=barpos!15] (api) at (1.3,-2.4) {Real APIs\\{\footnotesize explore \& execute}};
     \node[box, fill=barpos!15] (st)  at (4.9,-2.4) {Observed states\\{\footnotesize cached}};
     \node[box, fill=barpos!15] (t2)  at (8.5,-2.4) {Task\\{\footnotesize synthesized backward}};
@@ -1389,135 +1663,12 @@
   \end{tikzpicture}}
   \vspace{10pt}
 
-  {\small Correctness is built into \emph{generation}, not bolted on by post-hoc filtering.}
+  {\small Explore first, record what happened, then write the task whose answer you hold.}
 \end{frame}
 
-\begin{frame}{Firefly Pipeline}
-  \begin{figure}
-    \centering
-    \includegraphics[width=\linewidth]{figures/firefly/firefly.pdf}
-  \end{figure}
-  \centering {\small Filter real servers \,$\rightarrow$\, explore and back-chain tasks \,$\rightarrow$\, RL in an offline simulator.}
-\end{frame}
-
-\begin{frame}{Simple Idea, Two Challenges at Scale}
-  \begin{columns}[c]
-    \begin{column}{0.5\linewidth}
-      \centering
-      \includegraphics[height=.62\textheight]{figures/firefly/challenge-too-many-tools.png}\\[4pt]
-      {\small Hundreds of servers, $\sim$1,000 tools: blind exploration wastes most calls.}\\
-      {\small\bfseries $\rightarrow$ graph-guided exploration}
-    \end{column}
-    \begin{column}{0.5\linewidth}
-      \centering
-      \includegraphics[height=.62\textheight]{figures/firefly/challenge-drifting.png}\\[4pt]
-      {\small Live APIs change, go down, rate-limit: rollouts are not reproducible.}\\
-      {\small\bfseries $\rightarrow$ replay simulator}
-    \end{column}
-  \end{columns}
-  % Speaker (paper intro, para 3-4): concurrent work (Trajectory2Task) only handles small fixed tool spaces;
-  % real MCP ecosystems are large and messy. And real tools are not stable training environments.
-\end{frame}
-
-\begin{frame}{Graph-Guided Exploration}
-  \begin{columns}[c]
-    \begin{column}{0.5\linewidth}
-      \centering
-      \resizebox{.95\linewidth}{!}{%
-      \begin{tikzpicture}[
-          tn/.style={circle, fill=gray!25, minimum size=0.5cm, inner sep=0},
-          hn/.style={circle, fill=barpos, text=white, minimum size=0.5cm, inner sep=0, font=\scriptsize\bfseries},
-          ge/.style={gray!45, line width=0.8pt},
-          he/.style={-{Stealth[length=5pt]}, barpos, line width=1.6pt}]
-        \foreach \n/\x/\y in {a/0/0, b/1.5/1.2, c/1.6/-1.3, d/3.2/0.4, e/3.4/-1.1, f/4.9/1.3, g/5.0/-0.4, h/2.5/2.2, i/-1.3/1.3, j/-1.1/-1.4, k/6.3/0.8}
-          \node[tn] (\n) at (\x,\y) {};
-        \foreach \s/\t in {i/a, i/b, j/a, j/c, a/h, b/h, b/d, c/d, c/e, d/f, d/g, e/g, h/f, f/k, g/k, b/f, e/j}
-          \draw[ge] (\s) -- (\t);
-        \foreach \n/\l in {a/1, b/2, c/2, d/3, g/4}
-          \node[hn] at (\n) {\l};
-        \draw[he] (a) -- (b);
-        \draw[he] (a) -- (c);
-        \draw[he] (b) -- (d);
-        \draw[he] (c) -- (d);
-        \draw[he] (d) -- (g);
-        \node[font=\scriptsize, anchor=east] at (-0.35,-0.35) {start};
-        \node[font=\scriptsize\color{barpos}] at (0.9,0.95) {fan-out};
-        \node[font=\scriptsize\color{barpos}] at (3.0,-0.5) {fan-in};
-      \end{tikzpicture}}
-    \end{column}
-    \begin{column}{0.5\linewidth}
-      {\Large\textbf{993}}\,{\small tools from}\, {\Large\textbf{240}}\,{\small real MCP servers}\\[8pt]
-      {\Large\textbf{83K}}\,{\small edges: ``can $A$'s output feed $B$?''}\\
-      {\small judged by an LLM from tool schemas}\\[12pt]
-      {\small A strong LLM walks a sampled sub-graph, \textbf{executing real tools} at every step, and leaves behind a DAG of actual calls.}\\[8pt]
-      {\small Without the graph, most calls land on incoherent tool combinations.}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Back-Chaining: From Observed States to a Task}
-  \centering
-  \begin{tikzpicture}[
-      call/.style={fill=barpos!15, rounded corners=4pt, font=\ttfamily\scriptsize, align=left, inner sep=6pt, text width=4.3cm},
-      arr/.style={-{Stealth[length=6pt]}, line width=1.2pt, tickgray}]
-    \node[font=\footnotesize] at (0,1.9) {observed during exploration};
-    \node[call] (c1) at (0,0.9) {whois\_lookup(``amazon.com'')\\$\rightarrow$ registered: 1994};
-    \node[call] (c2) at (0,-0.6) {whois\_lookup(``netflix.com'')\\$\rightarrow$ registered: 1997};
-    \node[font=\footnotesize] at (7.6,1.9) {synthesized backward};
-    \node[fill=rsnbg, rounded corners=6pt, text width=5.6cm, align=left, inner sep=8pt, font=\small\itshape] (task) at (7.6,0.75)
-      {``Which domain was registered first, amazon.com or netflix.com, and how many years apart?''};
-    \node[fill=actbg, text=actfg, rounded corners=4pt, text width=5.6cm, align=left, inner sep=6pt, font=\ttfamily\scriptsize] (ans) at (7.6,-1.0)
-      {\{first: amazon.com, years\_apart: 3\}};
-    \node[rsnfg, font=\scriptsize\bfseries, anchor=south east] at (task.north east) {Task};
-    \node[actfg, font=\scriptsize\bfseries, anchor=north east] at (ans.south east) {Verified label};
-    \draw[arr] (2.4,0.15) -- node[above, font=\footnotesize] {back-chain} (4.6,0.15);
-  \end{tikzpicture}\\[12pt]
-  {\small Every answer field comes from a response that \emph{actually happened}.}\\
-  {\small Unused nodes become distractors. An LLM judge drops about half the candidates.}
-\end{frame}
-
-\begin{frame}{Real APIs Drift: Replay Them Instead}
-  \centering
-  \begin{tikzpicture}[
-      tier/.style={rounded corners=5pt, minimum height=0.9cm, minimum width=3.6cm, font=\small, align=center},
-      arr/.style={-{Stealth[length=6pt]}, line width=1.2pt, tickgray}]
-    \node[font=\small\bfseries] (q) at (-3.6,0) {agent tool call};
-    \node[tier, fill=barpos!20] (t1) at (0,1.3)  {\textbf{exact match}\\{\footnotesize return cached output}};
-    \node[tier, fill=rsnbg]     (t2) at (0,0)    {\textbf{fuzzy match}\\{\footnotesize top-$k$ similar calls + LLM}};
-    \node[tier, fill=barneg!15] (t3) at (0,-1.3) {\textbf{no data}\\{\footnotesize return an error}};
-    \draw[arr] (q.east) -- (t1.west);
-    \draw[arr] (q.east) -- (t2.west);
-    \draw[arr] (q.east) -- (t3.west);
-    \node[anchor=west, font=\small, barpos] at (2.2,1.3)  {\textbf{42.2\%} of calls during RL};
-    \node[anchor=west, font=\small, rsnfg]  at (2.2,0)    {\textbf{57.8\%}};
-    \node[anchor=west, font=\small, barneg, text width=4.6cm, align=left] at (2.2,-1.3)
-      {\textbf{0\%} \; {\color{black}never in any ground truth, so almost surely a wrong call}};
-  \end{tikzpicture}\\[14pt]
-  {\small Cache every exploration call; replay it instead of hitting live servers during RL.}\\[4pt]
-  {\small Same tension as WebServ: real execution's realism, a replay's reproducibility.}
-\end{frame}
-
-\begin{frame}{The Firefly Dataset}
-  \begin{columns}[c]
-    \begin{column}{0.42\linewidth}
-      \centering
-      {\color{barpos}\fontsize{46}{50}\selectfont\textbf{5,144}}\\[2pt]
-      {\small verified tasks}\\[14pt]
-      {\Large\textbf{240}}\,{\small servers}\quad
-      {\Large\textbf{993}}\,{\small tools}
-    \end{column}
-    \begin{column}{0.56\linewidth}
-      {\Large\textbf{3.0}}\,{\small tool calls per task on average (1--10)}\\[8pt]
-      {\Large\textbf{38.5\%}}\,{\small of tasks span \emph{multiple} servers}\\[8pt]
-      {\Large\textbf{4.6}}\,{\small answer fields per task}\\[8pt]
-      {\Large\textbf{7.8}\,/\,10}\,{\small realism, LLM-judged}
-    \end{column}
-  \end{columns}
-  \vspace{16pt}
-  \centering{\small One-time cost: 23.5B tokens, about \$47K. After that, offline rollouts are free.}
-\end{frame}
-
-\begin{frame}{Compared with Existing Datasets}
+\iflong
+\begin{frame}{\firefly: A Verified Tool-Call Dataset from Real APIs}
+  \note{Firefly is a verified tool-calling dataset grounded in real APIs. It is the only dataset that is multi-step, verifiable, and grounded in real APIs.}
   \begin{table}[t]
     \centering
     \begin{booktabs}{
@@ -1534,22 +1685,350 @@
     Tau2-Bench & 279   & 68    & \checkmark & \checkmark & $\times$ \\
     Toucan     & 1.5M  & 2000+ & \checkmark & $\times$   & \checkmark \\
     \midrule
-    Firefly    & 5,144 & 993   & \checkmark & \checkmark & \checkmark \\
+    \firefly & 5,144 & 993 & \checkmark & \checkmark & \checkmark \\
     \bottomrule
     \end{booktabs}
   \end{table}
   \vspace{4pt}
-  \centering {\small The only one that is multi-step, verifiable, and grounded in real APIs.}
+  \centering {\small\bfseries The only dataset that is multi-step, verifiable, and grounded in real APIs.}
 \end{frame}
 
+\fi
+\begin{frame}{The \firefly Dataset}
+  \note{\iflong It features \else Firefly is a verified tool-calling dataset grounded in real APIs. It is the only dataset that is multi-step, verifiable, and grounded in real APIs, featuring \fi over 5,000 tasks across nearly 1,000 tools from 240 servers (scraped from more than 3,000 public MCP servers). Each task comes with its own trajectory, answer schema, and replayable responses.}
+  \begin{columns}[c]
+    \begin{column}{0.42\linewidth}
+      \centering
+      {\color{barpos}\fontsize{46}{50}\selectfont\textbf{5,144}}\\[2pt]
+      {\small verified tasks}\\[14pt]
+      {\Large\textbf{240}}\,{\small servers}\quad
+      {\Large\textbf{993}}\,{\small tools}
+    \end{column}
+    \begin{column}{0.56\linewidth}
+      {\Large\textbf{3.0}}\,{\small tool calls per task on average (1--10)}\\[8pt]
+      {\Large\textbf{38.5\%}}\,{\small of tasks span \emph{multiple} servers}\\[8pt]
+      {\Large\textbf{4.6}}\,{\small answer fields per task}\\[8pt]
+      {\Large\textbf{7.8}\,/\,10}\,{\small realism, LLM-judged}
+    \end{column}
+  \end{columns}
+  \vspace{16pt}
+  \centering{\small Each task ships with its trajectory, answer schema, and all replay responses.}
+\end{frame}
+
+\iflong
+\begin{frame}{\firefly Pipeline}
+  \note{How we collect this dataset:}
+  \centering
+  \resizebox{.96\linewidth}{!}{%
+  \begin{tikzpicture}[
+      blk/.style={rounded corners=8pt, minimum width=4.4cm, minimum height=4.2cm},
+      hd/.style={rounded corners=6pt, text=white, font=\bfseries, minimum width=4.4cm, minimum height=0.8cm},
+      ico/.style={font=\fontsize{34}{34}\selectfont},
+      ds/.style={font=\small, text width=3.8cm, align=center, execute at begin node={\hyphenpenalty=10000}},
+      arr/.style={-{Stealth[length=9pt]}, line width=2pt, tickgray}]
+    \definecolor{pblue}{HTML}{1F4E8C}
+    \definecolor{pteal}{HTML}{1E8C82}
+    \definecolor{porange}{HTML}{E07B24}
+    % 1
+    \node[blk, fill=pblue!10] (b1) at (0,0) {};
+    \node[hd, fill=pblue, anchor=north] at (b1.north) {1. Collect MCP Servers};
+    \node[ico, pblue] at (0,0.35) {\faServer};
+    \node[ds] at (0,-1.1) {filter real servers};
+    % 2
+    \node[blk, fill=pteal!10] (b2) at (5.6,0) {};
+    \node[hd, fill=pteal, anchor=north] at (b2.north) {2. Task Synthesis};
+    \node[ico, pteal] at (5.6,0.35) {\faProjectDiagram};
+    \node[ds] at (5.6,-1.1) {explore and back-chain tasks};
+    % 3
+    \node[blk, fill=porange!10] (b3) at (11.2,0) {};
+    \node[hd, fill=porange, anchor=north] at (b3.north) {3. Reinforcement Learning};
+    \node[ico, porange] at (11.2,0.35) {\faRobot};
+    \node[ds] at (11.2,-1.1) {RL in an offline simulator};
+    \draw[arr] (b1.east) -- (b2.west);
+    \draw[arr] (b2.east) -- (b3.west);
+  \end{tikzpicture}}
+\end{frame}
+
+\fi
+\iffalse % cut for time: server collection funnel and the plain tool graph
+\begin{frame}{Server Collection}
+  \centering
+  \resizebox{.96\linewidth}{!}{%
+  \begin{tikzpicture}[
+      num/.style={font=\Large\bfseries, anchor=east},
+      lab/.style={font=\small, anchor=west, text width=6cm, align=left}]
+    \fill[barbase!25] (-3.8,2.0) rectangle (3.8,2.8);
+    \fill[barbase!45] (-2.7,0.8) rectangle (2.7,1.6);
+    \fill[barpos]     (-1.6,-0.4) rectangle (1.6,0.4);
+    \node[num] at (-4.2,2.4) {$\sim$3,000};
+    \node[lab] at (4.2,2.4) {scraped from the Smithery registry};
+    \node[num] at (-4.2,1.2) {$\sim$900};
+    \node[lab] at (4.2,1.2) {expose at least one tool};
+    \node[num, barpos] at (-4.2,0) {240};
+    \node[lab] at (4.2,0) {pass all four filters \,$\cdot$\, \textbf{993 tools}};
+    \node[font=\small, align=center] at (0,-1.3)
+      {\textbf{Stateless} \,$\cdot$\, \textbf{No user auth} \,$\cdot$\, \textbf{Clear schema} \,$\cdot$\, \textbf{Non-trivial}};
+  \end{tikzpicture}}\\[8pt]
+  {\small An LLM screens every server; a server must satisfy all four, spot-checked by hand.}
+\end{frame}
+
+\begin{frame}[t]{Tool Graph}
+  \vspace{8pt}
+  \centering
+      \resizebox{!}{.66\textheight}{%
+      \begin{tikzpicture}[
+          tn/.style={circle, fill=gray!25, minimum size=0.5cm, inner sep=0},
+          ge/.style={-{Stealth[length=4pt]}, gray!55, line width=0.8pt}]
+        \useasboundingbox (-2.2,-1.9) rectangle (6.8,2.6);
+        \foreach \n/\x/\y in {a/0/0, b/1.5/1.2, c/1.6/-1.3, d/3.2/0.4, e/3.4/-1.1, f/4.9/1.3, g/5.0/-0.4, h/2.5/2.2, i/-1.3/1.3, j/-1.1/-1.4, k/6.3/0.8}
+          \node[tn] (\n) at (\x,\y) {};
+        \foreach \s/\t in {i/a, i/b, j/a, j/c, b/h, b/d, c/d, c/e, d/f, d/g, e/g, h/f, f/k, g/k, b/f, a/b, a/c}
+          \draw[ge] (\s) -- (\t);
+        \node[font=\scriptsize, anchor=north, fill=white, inner sep=1pt] at (b.south) {\ttfamily search\_flights};
+        \node[font=\scriptsize, anchor=north, fill=white, inner sep=1pt] at (d.south) {\ttfamily get\_price};
+      \end{tikzpicture}}\\[8pt]
+  {\Large\textbf{993}}\,{\small tools} \quad
+  {\Large\textbf{83K}}\,{\small edges: ``can $A$'s output feed $B$?''} \quad
+  {\Large\textbf{88}}\,{\small successors per tool}
+\end{frame}
+\fi
+
+\begin{frame}[t]{Tool Graph and Graph-Guided Exploration}
+  \note{\iflong\else How we collect this dataset: \fi First, tool-call graph construction. When an exploration agent navigates thousands of tools, how does it know which tool to call next? If you randomly sample a small subset, the calls remain disconnected. We first build a directed tool graph: for every pair of tools A and B, we ask a model whether tool A's output can serve as tool B's input. We then sample subgraphs from this graph and have the exploration model execute calls on them, yielding trajectories with tightly coupled, coherent tool interactions.}
+  \vspace{8pt}
+  \centering
+      \resizebox{!}{.66\textheight}{%
+      \begin{tikzpicture}[
+          tn/.style={circle, fill=gray!25, minimum size=0.5cm, inner sep=0},
+          hn/.style={circle, fill=barpos, text=white, minimum size=0.5cm, inner sep=0, font=\scriptsize\bfseries},
+          ge/.style={gray!45, line width=0.8pt},
+          he/.style={-{Stealth[length=5pt]}, barpos, line width=1.6pt}]
+        \useasboundingbox (-2.2,-1.9) rectangle (6.8,2.6);
+        \foreach \n/\x/\y in {a/0/0, b/1.5/1.2, c/1.6/-1.3, d/3.2/0.4, e/3.4/-1.1, f/4.9/1.3, g/5.0/-0.4, h/2.5/2.2, i/-1.3/1.3, j/-1.1/-1.4, k/6.3/0.8}
+          \node[tn] (\n) at (\x,\y) {};
+        \foreach \s/\t in {i/a, i/b, j/a, j/c, b/h, b/d, c/d, c/e, d/f, d/g, e/g, h/f, f/k, g/k, b/f}
+          \draw[ge] (\s) -- (\t);
+        \foreach \n/\l in {a/1, b/2, c/2, d/3, g/4}
+          \node[hn] at (\n) {\l};
+        \draw[he] (a) -- (b);
+        \draw[he] (a) -- (c);
+        \draw[he] (b) -- (d);
+        \draw[he] (c) -- (d);
+        \draw[he] (d) -- (g);
+        \node[font=\scriptsize, anchor=east] at (-0.35,-0.35) {start};
+        \node[font=\scriptsize\color{barpos}] at (0.45,1.0) {fan-out};
+        \node[font=\scriptsize\color{barpos}] at (3.0,-0.5) {fan-in};
+      \end{tikzpicture}}\\[8pt]
+  {\Large\textbf{993}}\,{\small tools} \quad
+  {\Large\textbf{83K}}\,{\small edges: ``can $A$'s output feed $B$?''} \quad
+  {\small explore real APIs along the edges}
+\end{frame}
+
+\begin{frame}{Back-Chaining: From Observed States to a Task}
+  \note{Second, back-chaining task synthesis. We generate the task description directly from the tool responses. For instance, after observing API responses containing the registration dates for Amazon and Netflix, we synthesize the task: "Which domain was registered first, Amazon or Netflix, and how many years apart?" By obtaining the answer first and generating the task backward, we guarantee that the task description, trajectory, and ground-truth answer are fully aligned, solvable, and verified.\iflong\else\ Finally, after generating around 9,000 tasks and running our task validation pipeline, we derived around 5,000 verified tasks.\fi}
+  \centering
+  \begin{tikzpicture}[
+      call/.style={fill=barpos!15, rounded corners=4pt, font=\ttfamily\scriptsize, align=left, inner sep=6pt, text width=4.3cm},
+      arr/.style={-{Stealth[length=6pt]}, line width=1.2pt, tickgray}]
+    \node[font=\footnotesize] at (0,1.9) {observed during exploration};
+    \node[call] (c1) at (0,0.9) {whois\_lookup(``amazon.com'')\\$\rightarrow$ registered: 1994};
+    \node[call] (c2) at (0,-0.6) {whois\_lookup(``netflix.com'')\\$\rightarrow$ registered: 1997};
+    \node[font=\footnotesize] at (7.6,1.9) {synthesized backward};
+    \node[fill=rsnbg, rounded corners=6pt, text width=5.6cm, align=left, inner sep=8pt, font=\small\itshape] (task) at (7.6,0.75)
+      {``Which domain was registered first, amazon.com or netflix.com, and how many years apart?''};
+    \node[fill=actbg, text=actfg, rounded corners=4pt, text width=5.6cm, align=left, inner sep=6pt, font=\ttfamily\scriptsize] (ans) at (7.6,-1.0)
+      {\{first: amazon.com, years\_apart: 3\}};
+    \node[rsnfg, font=\scriptsize\bfseries, anchor=south east] at (task.north east) {Task};
+    \node[actfg, font=\scriptsize\bfseries, anchor=north east] at (ans.south east) {Ground truth};
+    \draw[arr] (2.4,0.15) -- node[above, font=\footnotesize] {back-chain} (4.6,0.15);
+  \end{tikzpicture}\\[12pt]
+  {\small The task embeds the chosen nodes' inputs; the answer is read off their outputs.}\\
+  {\small Unused nodes become distractors. Several tasks per DAG from different subsets.}
+\end{frame}
+
+\iflong
+\begin{frame}{Task Validation}
+  \note{Finally, after generating around 9,000 tasks and running our task validation pipeline, we derived around 5,000 verified tasks.}
+  \centering
+  \resizebox{.96\linewidth}{!}{%
+  \begin{tikzpicture}[
+      card/.style={fill=gray!10, rounded corners=6pt, minimum width=2.5cm, minimum height=3.0cm},
+      ico/.style={barpos, font=\fontsize{22}{22}\selectfont},
+      nm/.style={font=\small\bfseries},
+      ds/.style={font=\footnotesize, text width=2.3cm, align=center, anchor=north}]
+    \foreach \x/\i/\n/\d in {
+        0/\faCheckCircle/Verifiable/answer is objectively checkable,
+        2.9/\faBullseye/Well-specified/exactly one correct answer,
+        5.8/\faEye/Interpretable/no opaque IDs,
+        8.7/\faGlobe/Realistic/realism $\geq$ 5 of 10,
+        11.6/\faSignal/Calibrated/difficulty matches trajectory} {
+      \node[card] at (\x,-0.1) {};
+      \node[ico] at (\x,0.8) {\i};
+      \node[nm]  at (\x,0.15) {\n};
+      \node[ds]  at (\x,-0.1) {\d};
+    }
+  \end{tikzpicture}}\\[14pt]
+  {\Large\textbf{9,275}}\,{\small candidate tasks} \quad$\rightarrow$\quad {\Large\color{barpos}\textbf{5,144}}\,{\small pass all five, judged by an LLM}
+\end{frame}
+
+\begin{frame}{Why Not Train on Live Servers?}
+  \note{Another issue is that training on live servers is not stable. Servers may go down during training, and tools such as weather or stock market querying cannot return stable results. Their outputs are not reproducible, and some fortune-telling tools even return random results by design, causing the generated tasks to be irreproducible.}
+  \centering
+  \resizebox{.96\linewidth}{!}{%
+  \begin{tikzpicture}[
+      card/.style={rounded corners=8pt, minimum width=4.8cm, minimum height=4.6cm, fill=gray!10},
+      ico/.style={barneg, font=\fontsize{26}{26}\selectfont},
+      hd/.style={font=\large\bfseries},
+      ex/.style={font=\small, text width=4.4cm, align=center, execute at begin node={\hyphenpenalty=10000}}]
+    % 1. down
+    \node[card] at (0,0) {};
+    \node[ico] at (0,1.5) {\faPowerOff};
+    \node[hd] at (0,0.6) {Servers go down};
+    \node[ex] at (0,-0.85) {\texttt{search("hotels")}\\[4pt] $\rightarrow$ \texttt{503 Unavailable}};
+    % 2. not reproducible
+    \node[card] at (5.4,0) {};
+    \node[ico] at (5.4,1.5) {\faCloudSun};
+    \node[hd] at (5.4,0.6) {Not reproducible};
+    \node[ex] at (5.4,-0.85) {\texttt{get\_weather("Boston")}\\[4pt] Mon $\rightarrow$ \texttt{18°C, sunny}\\ Tue $\rightarrow$ \texttt{9°C, rain}};
+    % 3. random
+    \node[card] at (10.8,0) {};
+    \node[ico] at (10.8,1.5) {\faDice};
+    \node[hd] at (10.8,0.6) {Random by design};
+    \node[ex] at (10.8,-0.85) {\texttt{fortune\_telling("Leo")}\\[4pt] 1st $\rightarrow$ \texttt{"great luck"}\\ 2nd $\rightarrow$ \texttt{"beware Tuesday"}};
+  \end{tikzpicture}}\\[14pt]
+  {\small\bfseries The same call must return the same response, or the reward means nothing.}
+\end{frame}
+
+\fi
+\begin{frame}{Replay Simulator: How It Works}
+  \note{\iflong\else Another issue is that training on live servers is not stable. Servers may go down during training, and tools such as weather or stock market querying cannot return stable results. Their outputs are not reproducible, and some fortune-telling tools even return random results by design, causing the generated tasks to be irreproducible. \fi To solve this issue, we built a replay simulator. During exploration, each tool call input and output is cached and reused during the execution of the same task. Exact match: if there is an exact match for the tool call input, we return the cached tool call response. Minor difference: if there is only a slight difference in the tool call input (for example, formatting from CSV to JSON), an LLM rewrites the tool call output from CSV to JSON to simulate the result. No data available: if the tool was never called during exploration with that specific input, we return an error.\iflong\else\ Why is replay enough in our case? If the agent makes the correct moves and calls the necessary tools leading to the ground-truth answer, we can ensure those tool call inputs are already cached, since the task and ground-truth answer were generated by the exploration trajectory. If the agent makes a random tool call with parameters that never appeared in our cache database, it means the agent made a wrong move. It does not matter what the tool returns because the agent is already off-track, so we can simply assign a zero reward.\fi}
+  \centering
+  {\small Cached from exploration: \texttt{search(query="hotels", num=5, format="csv")}}\\[10pt]
+  \resizebox{.96\linewidth}{!}{%
+  \begin{tikzpicture}[
+      card/.style={rounded corners=8pt, minimum width=4.8cm, minimum height=4.6cm},
+      hd/.style={font=\large\bfseries},
+      keys/.style={font=\small, minimum height=1.7cm},
+      res/.style={font=\small, text width=4.6cm, align=center, anchor=north,
+                  execute at begin node={\hyphenpenalty=10000}}]
+    \newcommand{\ok}{{\color{barpos}\faCheck}}
+    \newcommand{\no}{{\color{barneg}\faTimes}}
+    % exact match
+    \node[card, fill=barpos!15] at (0,0) {};
+    \node[hd, barpos] at (0,1.8) {exact match};
+    \node[keys] at (0,0.45) {\begin{tabular}{@{}l@{\hspace{14pt}}c@{}}
+        \texttt{query="hotels"} & \ok \\[3pt] \texttt{num=5} & \ok \\[3pt] \texttt{format="csv"} & \ok \end{tabular}};
+    \node[res] at (0,-0.75) {return the \textbf{real}\\ cached response};
+    % fuzzy match
+    \node[card, fill=rsnbg] at (5.4,0) {};
+    \node[hd, rsnfg] at (5.4,1.8) {fuzzy match};
+    \node[keys] at (5.4,0.45) {\begin{tabular}{@{}l@{\hspace{14pt}}c@{}}
+        \texttt{query="hotels"} & \ok \\[3pt] \texttt{num=5} & \ok \\[3pt] \texttt{format="json"} & \no \end{tabular}};
+    \node[res] at (5.4,-0.75) {an LLM \textbf{simulates} it:\\ the cached result as JSON};
+    % no data
+    \node[card, fill=barneg!15] at (10.8,0) {};
+    \node[hd, barneg] at (10.8,1.8) {no data};
+    \node[keys, text width=4.2cm, align=center] at (10.8,0.45) {tool never called\\ during exploration};
+    \node[res] at (10.8,-0.75) {return an \textbf{error}};
+  \end{tikzpicture}}\\[12pt]
+  {\small\bfseries No live server is touched: the same call always gets the same response.}
+\end{frame}
+
+\iflong
+\begin{frame}{Why Replay Is Enough}
+  \note{Why is replay enough in our case? If the agent makes the correct moves and calls the necessary tools leading to the ground-truth answer, we can ensure those tool call inputs are already cached, since the task and ground-truth answer were generated by the exploration trajectory. If the agent makes a random tool call with parameters that never appeared in our cache database, it means the agent made a wrong move. It does not matter what the tool returns because the agent is already off-track, so we can simply assign a zero reward.}
+  \begin{columns}[c]
+    \begin{column}{0.46\linewidth}
+      \centering
+      \resizebox{.95\linewidth}{!}{%
+      \begin{tikzpicture}[
+          cn/.style={circle, fill=barpos, minimum size=0.6cm, inner sep=0},
+          on/.style={circle, draw=barbase, dashed, line width=1pt, fill=white, minimum size=0.6cm, inner sep=0},
+          he/.style={-{Stealth[length=5pt]}, barpos, line width=1.6pt},
+          oe/.style={-{Stealth[length=5pt]}, barbase, dashed, line width=1.2pt}]
+        \node[font=\small\bfseries] (s) at (0,0) {task};
+        \node[cn] (c1) at (1.6,0) {};
+        \node[cn] (c2) at (3.2,0) {};
+        \node[fill=actbg, text=actfg, rounded corners=4pt, font=\small\bfseries, inner sep=5pt] (gt) at (5.0,0) {ground truth};
+        \draw[he] (s) -- (c1);
+        \draw[he] (c1) -- (c2);
+        \draw[he] (c2) -- (gt);
+        \node[font=\small, barpos] at (2.4,0.75) {cached path};
+        \node[on] (o1) at (2.4,-1.6) {};
+        \node[on] (o2) at (4.0,-1.6) {};
+        \draw[oe] (c1) -- (o1);
+        \draw[oe] (o1) -- (o2);
+        \node[font=\small, anchor=north] at (3.2,-2.0) {off the path: may not be cached};
+      \end{tikzpicture}}
+    \end{column}
+    \begin{column}{0.54\linewidth}
+      {\small {\color{barpos}\faCheck}~\textbf{Correct agent}: stays on the path. Every call is cached, so it gets real responses and reaches the ground truth.}\\[10pt]
+      {\small {\color{barneg}\faTimes}~\textbf{Wrong agent}: leaves the path and may hit missing data. That does not matter: it is already wrong, and its reward is 0 either way.}
+    \end{column}
+  \end{columns}
+  \vspace{14pt}
+  \centering
+  {\small\bfseries Key assumption: every call on the path to the ground truth is cached.}\\
+  {\small Back-chaining guarantees it: the task was written from those very calls.}
+\end{frame}
+
+\begin{frame}{RL Training}
+  \note{After building this environment, we ran GRPO with dynamic filtering using only a binary reward on our training split.}
+  \centering
+  \resizebox{.96\linewidth}{!}{%
+  \begin{tikzpicture}[
+      box/.style={rounded corners=6pt, minimum height=1.1cm, font=\small, align=center, inner sep=7pt},
+      arr/.style={-{Stealth[length=6pt]}, line width=1.2pt, tickgray}]
+    \node[box, fill=rsnbg] (task) at (0,0) {Task +\\tool schemas};
+    \node[font=\fontsize{26}{26}\selectfont] (bot) at (3.0,0) {\faRobot};
+    \node[font=\footnotesize, anchor=north] at (bot.south) {Qwen3-4B};
+    \node[box, fill=barpos!15] (sim) at (6.4,0) {Replay\\simulator};
+    \node[box, fill=actbg, text=actfg] (ans) at (9.6,0) {Final\\answer};
+    \node[box, fill=gray!12] (rw) at (12.8,0) {Reward\\$\{0, 1\}$};
+    \draw[arr] (task) -- (bot);
+    \draw[arr] ([yshift=3pt]bot.east) -- node[above, font=\scriptsize, text=black] {tool call} ([yshift=3pt]sim.west);
+    \draw[arr] ([yshift=-3pt]sim.west) -- node[below, font=\scriptsize, text=black] {response} ([yshift=-3pt]bot.east);
+    \draw[arr] (sim) -- (ans);
+    \draw[arr] (ans) -- (rw);
+    \node[font=\footnotesize, align=center] at (12.8,-1.35) {exact field match,\\else LLM judge};
+  \end{tikzpicture}}\\[18pt]
+  {\small\bfseries GRPO with dynamic filtering}\\[10pt]
+  {\Large\textbf{4,944}}\,{\small training tasks} \qquad {\Large\textbf{200}}\,{\small held-out test tasks}
+\end{frame}
+
+\begin{frame}{Evaluation Setup}
+  \note{In our evaluation, we wanted to answer two questions: does RL on the Firefly dataset help in-distribution, and does it transfer to out-of-distribution scenarios?}
+  \centering {\small\bfseries Does RL on \firefly help in distribution, and does it transfer?}
+  \vspace{14pt}
+  \begin{columns}[t]
+    \begin{column}{0.32\linewidth}
+      {\small\bfseries Model}\\[4pt]
+      {\small Qwen3-4B-Thinking-2507, trained with RL on \firefly.}
+    \end{column}
+    \begin{column}{0.34\linewidth}
+      {\small\bfseries Benchmarks}\\[4pt]
+      {\small \firefly test set: 200 held-out tasks, pass@$k$ over 16 rollouts.}\\[4pt]
+      {\small Tau2-Bench: Retail, Airline, Telecom.}\\[4pt]
+      {\small MCP-Atlas and MCPMark.}
+    \end{column}
+    \begin{column}{0.32\linewidth}
+      {\small\bfseries Baselines}\\[4pt]
+      {\small The base checkpoint.}\\[4pt]
+      {\small Claude Haiku 4.5, Sonnet 4.6, Opus 4.7 under the identical protocol.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\fi
 \begin{frame}{Results: A 4B Model Matches Claude Sonnet}
+  \note{\iflong\else After building this environment, we ran GRPO with dynamic filtering using only a binary reward on our training split. In our evaluation, we wanted to answer two questions: does RL on the Firefly dataset help in-distribution, and does it transfer to out-of-distribution scenarios? \fi In-distribution: on the Firefly test dataset, a 4B model trained on the Firefly RL training dataset can match Claude Sonnet 4.6's performance on our holdout set.\iflong\else\ Out-of-distribution: to measure cross-domain transfer, we evaluated the model trained on Firefly across Tau2-Bench, MCP-Atlas, and MCPMark. Performance consistently improved across all public benchmarks, even with multi-turn interactions and real MCP environments, despite none of these tools or environments appearing in the Firefly training data.\fi}
   \begin{columns}[c]
     \begin{column}{0.40\linewidth}
       \centering
       {\color{barpos}\fontsize{46}{50}\selectfont\textbf{41.5}}\\[2pt]
-      {\small pass@1 on held-out Firefly tasks}\\
+      {\small pass@1 on held-out \firefly tasks}\\
       {\small up from 28.1 before RL}\\[12pt]
-      {\small Qwen3-4B after GRPO on Firefly\\ matches \textbf{Claude Sonnet 4.6} (42.2)}
+      {\small Qwen3-4B after GRPO on \firefly\\ matches \textbf{Claude Sonnet 4.6} (42.2)}
     \end{column}
     \begin{column}{0.58\linewidth}
       \centering
@@ -1560,7 +2039,7 @@
           \node[\c,anchor=west,font=\small\bfseries] at (\v+2.5,\y) {\v};
           \node[anchor=east,font=\small] at (-2.5,\y) {\n};
         }
-        \node[black,font=\footnotesize] at (22,-0.9) {pass@1 (\%), 16 rollouts per task};
+        \node[font=\footnotesize] at (22,-0.9) {pass@1 (\%), 16 rollouts per task};
       \end{tikzpicture}}
     \end{column}
   \end{columns}
@@ -1568,15 +2047,9 @@
   \centering {\small At pass@8 it reaches 52.8, above Sonnet (50.3) and close to Opus (54.4).}
 \end{frame}
 
-\begin{frame}{Results: Steady Gains over RL Training}
-  \begin{figure}
-    \centering
-    \includegraphics[height=.78\textheight]{figures/firefly/pass_at_k.pdf}
-  \end{figure}
-  \centering {\small Dashed lines: Claude Haiku 4.5, Sonnet 4.6, Opus 4.7, same protocol.}
-\end{frame}
-
+\iflong
 \begin{frame}{Results: It Transfers}
+  \note{Out-of-distribution: to measure cross-domain transfer, we evaluated the model trained on Firefly across Tau2-Bench, MCP-Atlas, and MCPMark. Performance consistently improved across all public benchmarks, even with multi-turn interactions and real MCP environments, despite none of these tools or environments appearing in the Firefly training data.}
   \begin{table}[t]
     \centering
     \small
@@ -1593,16 +2066,18 @@
     Model & Retail & Airline & Telecom & & File Sys. & PG Easy & PG Std \\
     \midrule
     Qwen3-4B              & 49.1 & 36.5 & 18.9 & 19.4 & 40.0 & 70.0 & 9.5 \\
-    \textbf{+ Firefly RL} & \textbf{62.7} & \textbf{52.5} & \textbf{20.4} & \textbf{26.0} & \textbf{60.0} & \textbf{80.0} & \textbf{13.3} \\
+    \textbf{+ \firefly RL} & \textbf{62.7} & \textbf{52.5} & \textbf{20.4} & \textbf{26.0} & \textbf{60.0} & \textbf{80.0} & \textbf{13.3} \\
     \bottomrule
     \end{booktabs}
   \end{table}
   \vspace{6pt}
   \centering {\small Improves on every public benchmark, \textbf{multi-turn} and \textbf{real MCP execution} included.}\\[2pt]
-  {\small Trained only on single-turn tasks in a replay simulator: not memorization.}
+  {\small None of these tools or environments appear in \firefly.}
 \end{frame}
 
+\fi
 \begin{frame}{Closing the Loop}
+  \note{That summarizes my research: by developing UXAgent to help design AI systems, creating benchmark datasets to evaluate them, and improving agent training, my goal is to make AI agents simulate users better.}
   \centering
   \resizebox{!}{.82\textheight}{%
   \begin{tikzpicture}[
@@ -1616,32 +2091,26 @@
     \node[lab, below left=2pt and -14pt of i] {\textbf{Improve}\\WebServ + Firefly};
     \draw[arr] (d) to[bend left=28] node[midway, right=6pt, font=\footnotesize, text=black] {is it accurate?} (e);
     \draw[arr] (e) to[bend left=28] node[midway, below=6pt, font=\footnotesize, text=black] {gap found, SFT caps out} (i);
-    \draw[arr] (i) to[bend left=28] node[midway, left=6pt, font=\footnotesize, text=black] {RL-trained simulated users} (d);
+    \draw[arr, dashed] (i) to[bend left=28] node[midway, left=6pt, font=\footnotesize, text=black, align=right] {next step:\\RL-trained simulated users} (d);
     \node[align=center, font=\small\bfseries] at (0,0) {LLM agents as\\simulated users};
   \end{tikzpicture}}
-\end{frame}
-
-\begin{frame}{Recap}
-  \begin{outline}
-    \1 Designing: UXAgent lets UX researchers iterate on a study design before spending participants' time.
-    \1 Evaluating: against real behavioral data, prompted agents are far from human; fine-tuning with reasoning helps, but SFT can only imitate.
-    \1 Improving: WebServ gives agents a scalable place to act, Firefly a verified signal to learn from; RL takes a 4B model to Claude Sonnet level.
-  \end{outline}
 \end{frame}
 
 \begin{frame}[plain]
   \centering
   \includegraphics[height=.96\paperheight]{papers.png}\hspace{10pt}%
   \includegraphics[height=.96\paperheight]{papers2.png}
+  \note{This covers only a small portion of my work. I have multiple other projects, such as LLMs for healthcare, LLMs for education, and various collaborative initiatives.}
 \end{frame}
 
 \begin{frame}[standout]
   \Large Thank you!
 
   Questions?
+  \note{That concludes my talk for today. Thank you, and I am happy to take any questions.}
 
   \begin{tikzpicture}[remember picture,overlay]
-    \node[anchor=south east] at ([xshift=-0.8cm,yshift=0.8cm]current page.south east) {
+    \node[anchor=south east] at ([xshift={\paperwidth-0.8cm},yshift=0.8cm]current page.south west) {
       \qrcode[height=2cm]{https://yuxuan.lu}
     };
   \end{tikzpicture}

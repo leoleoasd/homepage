@@ -555,20 +555,20 @@
   \centering
   \resizebox{.96\linewidth}{!}{%
   \begin{tikzpicture}[
-      card/.style={fill=gray!10, rounded corners=6pt, minimum width=2.5cm, minimum height=2.7cm},
+      card/.style={fill=gray!10, rounded corners=6pt, minimum width=2.5cm, minimum height=3.0cm},
       ico/.style={barpos, font=\fontsize{22}{22}\selectfont},
       nm/.style={font=\small\bfseries},
-      ds/.style={font=\footnotesize, text width=2.3cm, align=center}]
+      ds/.style={font=\footnotesize, text width=2.3cm, align=center, anchor=north}]
     \foreach \x/\i/\n/\d in {
         0/\faCheckCircle/Verifiable/answer is objectively checkable,
         2.9/\faBullseye/Well-specified/exactly one correct answer,
         5.8/\faEye/Interpretable/no opaque IDs,
         8.7/\faGlobe/Realistic/realism $\geq$ 5 of 10,
         11.6/\faSignal/Calibrated/difficulty matches trajectory} {
-      \node[card] at (\x,0) {};
-      \node[ico] at (\x,0.75) {\i};
-      \node[nm]  at (\x,0.0) {\n};
-      \node[ds]  at (\x,-0.7) {\d};
+      \node[card] at (\x,-0.1) {};
+      \node[ico] at (\x,0.8) {\i};
+      \node[nm]  at (\x,0.15) {\n};
+      \node[ds]  at (\x,-0.1) {\d};
     }
   \end{tikzpicture}}\\[14pt]
   {\Large\textbf{9,275}}\,{\small candidate tasks} \quad$\rightarrow$\quad {\Large\color{barpos}\textbf{5,144}}\,{\small pass all five, judged by an LLM}
