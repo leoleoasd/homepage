@@ -55,7 +55,7 @@ Publications
 
 Work experience
 ======
-* Sep. 2024 -- Present: Applied Scientist Intern @ Amazon
+* Sep. 2024 -- Jul. 2026: Applied Scientist Intern @ Amazon
   * Search team
 * Jul. 2022 -- May 2023: Machine Learning Researcher @ LinkedIn & Microsoft Research Asia
   * Contextual Summary for User Profile Regarding Job Description
