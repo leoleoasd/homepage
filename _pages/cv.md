@@ -105,8 +105,8 @@ Skills
 Citations
 =====
 
-{%- capture rawContent -%}
+{% capture rawContent -%}
   {%- include scholar.html -%}
-{%- endcapture -%}
+{%- endcapture %}
 
 {{ rawContent }}
