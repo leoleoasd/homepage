@@ -10,7 +10,7 @@ Yuxuan Lu's personal academic homepage at https://yuxuan.lu — a Jekyll site fo
 
 - Local dev server: `bundle exec jekyll liveserve` (rebuilds on change, serves on http://localhost:4000). Use `--config _config.yml,_config.dev.yml` if you need the local-only overrides (`url`, expanded SASS, analytics off).
 - One-off build (mirrors CI): `JEKYLL_ENV=production bundle exec jekyll build`. Output goes to `_site/`.
-- Ruby deps: `bundle install`. If you hit version errors, delete `Gemfile.lock` and reinstall (see README). CI pins Ruby 3.4.1.
+- Ruby deps: `bundle install`. If you hit version errors, delete `Gemfile.lock` and reinstall (see README). CI uses the latest Ruby 3.4.x (`ruby-version: "3.4"` in `.github/workflows/jekyll.yml`).
 - Update the Google Scholar citation chart: `python scripts/scholar.py` (writes `_data/scholar.json` and regenerates `_includes/scholar.html`). Normally this runs via the `update_scholar.yml` workflow — only run manually if intentionally refreshing locally. Note: the script post-processes the generated `scholar.html` to replace `{{` with `{ {` so Plotly's output doesn't collide with Liquid tag syntax — keep that step if editing the script.
 
 ## Merge / edit policy (from AGENTS.md)
